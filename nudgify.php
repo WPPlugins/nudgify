@@ -1,9 +1,9 @@
 <?php
 /*
-Plugin Name: Nudgify
+Plugin Name: Social Proof and FOMO Notifications by Nudgify - the Social Proof App for Wordpress
 Description: Install Nudgify on your WordPress website in less then 10 seconds. Integrate unique tracking code of Nudgify into every page of your website in one click.
 Author: Nudgify
-Version: 1.0.4
+Version: 1.0.5
 Author URI: https://nudgify.com
 License: GPLv2
 Plugin URI: https://nudgify.com/

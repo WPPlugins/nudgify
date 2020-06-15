@@ -1,10 +1,10 @@
-=== Nudgify ===
+=== Social Proof and FOMO Notifications by Nudgify - the Social Proof App for Wordpress ===
 Contributors: Convertize
-Tags: fomo, recent sales, social proof, notifications, woocommerce, reviews
+Tags: fomo, Notifications, recent sales, social proof, woocommerce, sales pop
 Plugin URI: https://www.nudgify.com/
 Requires at least: 4.6
 Tested up to: 5.3.0
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,69 +12,77 @@ Increase your sign-ups and sales by up to 15% with real-time Social Proof and FO
 
 == Description ==
 
-Nudgify is a social proof app that uses real-time data to create persuasive messages - increasing your sign-ups and sales by up to 15%.
-Choose from a library of Nudges designed to create trust, desire and urgency on your website. Whatever your industry or your goals, you can use Nudgify to:
+Nudgify is a [social proof app](https://www.nudgify.com/social-proof-app/?utm_source=wordpress&utm_medium=referral&utm_content=plugin-listing) that uses live data to add real-world context to your website – increasing your sales and sign-ups by up to 15%.
 
-- Increase your conversion rate
-- Improve customer experiences
-- Prevent page exits and cart abandonment
-- Make your website more engaging
+Choose from a library of Nudges to build trust and create a sense of urgency. You can use Nudgify to:
 
-With *over 10,000 downloads* since its release in 2017, Nudgify has already helped thousands of websites to achieve their goals and make a bigger impact online.
+* [Increase your conversion rate](https://www.nudgify.com/increase-conversion-rate/?utm_source=wordpress&utm_medium=referral&utm_content=plugin-listing)
+* [Improve customer experiences](https://www.nudgify.com/online-customer-experience/?utm_source=wordpress&utm_medium=referral&utm_content=plugin-listing)
+* [Prevent page exits and cart abandonment](https://www.nudgify.com/cart-abandonment-rate/?utm_source=wordpress&utm_medium=referral&utm_content=plugin-listing)
+* Make your website more engaging
 
-THE FACTS
+With *over 10,000 downloads*, Nudgify has already helped thousands of businesses to make their websites more engaging. 
 
-- 97% of people look at reviews and testimonials for every online purchase
-- 85% of people don’t trust reviews older than 3 months
-- Social proof notifications have been shown to increase conversions by up to 15%
+https://www.youtube.com/watch?v=mzBYjz0HD7Y
 
-HOW DOES IT WORK?
 
-You simply add Nudges to the pages you want and keep track of them with the app’s built-in analytics. Nudgify suggests the best messages for your page type, your goals and your industry. Once you have chosen the best Nudges and configured them, information like new sign-ups, reviews and purchases is gathered automatically.
+= MORE THAN JUST A SOCIAL PROOF APP =
 
-Nudgify includes a wide range of Standard Nudges based on the psychology of web users. They are grouped into principles like “Social Proof”, “FOMO” (Fear Of Missing Out), “Urgency” and “Friction”.
+Nudgify goes beyond simple Social Proof (“[Sales Pop](https://www.nudgify.com/sales-pop-nudge/?utm_source=wordpress&utm_medium=referral&utm_content=plugin-listing)”) notifications, showing your visitors different messages depending on your industry and your goals.
 
-== Installation ==
+* [Recent Activity Nudges](https://www.nudgify.com/recent-activity-nudge/?utm_source=wordpress&utm_medium=referral&utm_content=plugin-listing) show when a sale takes place, creating Social Proof
+* [Popularity Nudges](https://www.nudgify.com/popularity-nudge/?utm_source=wordpress&utm_medium=referral&utm_content=plugin-listing) show how many people have viewed a page or product, creating urgency
+* [Trustpilot and Google Review Nudges](https://www.nudgify.com/review-nudge/?utm_source=wordpress&utm_medium=referral&utm_content=plugin-listing) add your best reviews to any page, building confidence in your business
+* [Custom Nudges](https://www.nudgify.com/custom-notification/?utm_source=wordpress&utm_medium=referral&utm_content=plugin-listing) allow you to share key information at any stage of the customer journey
 
-Nudgify can be installed very easily on any Wordpress website. All you have to do is...
+= WHY DOES REAL-WORLD CONTEXT (LIKE SOCIAL PROOF) MATTER? =
 
-- Set up an account at www.nudgify.com and copy (Ctrl+C) your very own unique “Pixel” (a small piece of code).
-- Download the Wordpress Plugin, and enter the “Pixel” into the “Site Key” box.
+- **97% of people** look at reviews and testimonials for every online purchase
+- **85% of people** don’t trust reviews older than 3 months
+- Social proof notifications have been shown to increase conversions by **up to 15%**
 
-Installation is very quick, and there are step-by-step instructions in the app’s documentation: https://www.nudgify.com/docs/knowledge-base/install-wordpress/ You can even get expert help from our chat support.
+= HOW DOES IT WORK? =
 
-== Frequently Asked Questions ==
+You simply add Nudges to whichever pages you want and keep track of them with the app’s built-in analytics. 
 
-What does the Free Trial include?
+Nudgify suggests the best messages for your page type, your goals and your industry. Once you have chosen the best Nudges and configured them, information like new sign-ups, reviews and purchases is gathered automatically.
 
-The Free Trial gives you all the features available with an Enterprise plan. You get the full range of Social Proof, FOMO, Urgency and Friction Nudges, plus advanced integrations and bespoke styles that match your website’s CSS.
+Everything is automatic, which is why Nudgify is one of the fastest-growing Wordpress Social Proof apps.
 
-What happens when the Free Trial ends?
+== Screenshots ==
 
-When the trial ends your account will simply become inactive - there is NO automatic subscription after your free trial and NO need to unsubscribe manually. To reactivate your account after the trial period, you simply need to pick a paid plan.
+1. Social proof app for Wordpress
+2. Social proof fomo notifications Wordpress
+3. Social proof notification for Wordpress
 
-What makes Nudgify unique?
+== FAQ ==
 
-We built our Nudges to make websites feel more human and engaging. Rather than displaying sales messages, they increase your sales and sign-ups by improving your visitor experience.
+= What does the Free Trial include? =
+
+The Free Trial gives you all the features available with an Enterprise plan. You get the full range of Social Proof notifications, FOMO notifications, Urgency and Friction Nudges, plus advanced integrations and styles.
+
+= What happens when the Free Trial ends? =
+
+When the trial ends your account will simply become inactive – there is NO automatic subscription after your free trial and NO need to unsubscribe manually. To reactivate your account after the trial period, you simply need to pick a paid plan.
+
+= What makes Nudgify unique? =
+
+Unlike other Social Proof apps, Nudgify was designed to add real-world context to your website. 
+
+Nudges create a more human user experience, increasing your sales and sign-ups in a way customers appreciate. 
 
 - Elegant and non-intrusive messages
 - Solutions for every industry and any budget
-- Built for humans - easy to use
+- Built for humans – easy to use
 
-What is the average ROI for Nudgify?
+Because of the range of messages you can display, and the focus on context rather than sales, Nudgify is a popular alternative to Provesource, FOMO, Beeketing, Fera.ai, Bizzy and Useproof. Not only is it much more than a simple Social Proof app for Wordpress, it is also a customer-friendly alternative.
 
-There is no average ROI, because it depends on your website and your goals. However, the impact that Social Proof notifications have on an eCommerce website speaks for itself and the importance of customer experience has been highlighted by marketing consultancies such as McKinsey and PWC.
 
-How many websites can I use Nudgify on?
+= What is the average ROI for Nudgify? =
+
+There is no average ROI, because it depends on your website and your goals. However, the impact that Social Proof notifications have on an eCommerce website speaks for itself and the importance of real-world context to the overall customer experience has been highlighted by marketing consultancies such as McKinsey and PWC.
+
+= How many websites can I use Nudgify on? =
 
 That depends on your plan. Our Lite and Genius plans allow you to use Nudges on one website and our Enterprise plan allows you to use Nudges on as many websites as you like.
 
-== Upgrade Notice ==
-
-Upgrade to a “Genius” plan to get:
-
-- Unlimited visitors
-- Advanced integrations
-- Branding options
-- All Nudge types
-- All analytics
