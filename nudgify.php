@@ -1,9 +1,9 @@
 <?php
 /*
-Plugin Name: Social Proof and FOMO Notifications by Nudgify - the Social Proof App for Wordpress
+Plugin Name: Nudgify
 Description: Install Nudgify on your WordPress website in less then 10 seconds. Integrate unique tracking code of Nudgify into every page of your website in one click.
 Author: Nudgify
-Version: 1.0.5
+Version: 1.0.6
 Author URI: https://nudgify.com
 License: GPLv2
 Plugin URI: https://nudgify.com/
@@ -15,21 +15,54 @@ define('NUDGIFY_PLUGIN_SLUG', 'nudgify');
 define('NUDGIFY_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('NUDGIFY_PLUGIN_DIR', str_replace('\\', '/', dirname(__FILE__)));
 
+if (!function_exists('nudgify_woocommerce_enabled')) {
+    function nudgify_woocommerce_enabled()
+    {
+        return in_array('woocommerce/woocommerce.php', apply_filters('active_plugins', get_option('active_plugins')));
+    }
+}
+
 if (!class_exists('Nudgify')) {
     require_once(NUDGIFY_PLUGIN_DIR . '/settings.php');
 
     class Nudgify
     {
+        private $product;
+
         public function __construct()
+        {
+            $this->init_base();
+            $this->init_woocommerce_orders();
+        }
+
+        public function init_base()
         {
             add_action('admin_init', [$this, 'init_settings']);
             add_action('admin_menu', [$this, 'init_menu']);
             add_action('wp_head', [$this, 'print_pixel']);
+            add_action('admin_notices', [$this, 'configuration_notice']);
+
+            add_action('update_option_nudgify-api-token', [$this, 'connect'], 998, 0);
+            add_action('update_option_nudgify-api-token', [$this, 'refresh_orders'], 999, 0);
+
+            add_action('add_option_nudgify-api-token', [$this, 'connect'], 998, 0);
+            add_action('add_option_nudgify-api-token', [$this, 'refresh_orders'], 999, 0);
+        }
+
+        public function init_woocommerce_orders()
+        {
+            if (!nudgify_woocommerce_enabled()) {
+                return;
+            }
+
+            add_action('woocommerce_checkout_order_processed', [$this, 'post_woocommerce_order']);
         }
 
         public function init_settings()
         {
-            register_setting('nudgify-site-key', 'nudgify-site-key', [$this, 'sanitise_nudgify_site_key']);
+            register_setting('nudgify-options', 'nudgify-site-key', [$this, 'sanitise_nudgify_site_key']);
+            register_setting('nudgify-options', 'nudgify-api-token', 'strip_tags');
+            register_setting('nudgify-options', 'nudgify-connected', 'intval');
         }
 
         public function init_menu()
@@ -39,9 +72,24 @@ if (!class_exists('Nudgify')) {
                 'Nudgify',
                 'manage_options',
                 NUDGIFY_PLUGIN_SLUG,
-                [$this, 'nudgify_options_form'],
+                [$this, 'options_form'],
                 NUDGIFY_PLUGIN_URL . 'icon.png'
             );
+        }
+
+        public function configuration_notice()
+        {
+            $this->connect();
+
+            if (get_option('nudgify-connected')) {
+                return;
+            }
+
+            echo implode("\n", [
+                '<div class="notice notice-error is-dismissible">',
+                '<p>You need to complete your Nudgify set-up <a href="admin.php?page=nudgify">Complete set-up</a></p>',
+                '</div>'
+            ]);
         }
 
         public function print_pixel()
@@ -55,18 +103,147 @@ if (!class_exists('Nudgify')) {
             $uuid = json_encode($uuid);
             $url = json_encode(NUDGIFY_PIXEL_BASE . '/pixel.js');
 
+            $pixelData = [];
+
+            if (nudgify_woocommerce_enabled()) {
+                $pixelData['data'] = [
+                    'cart' => [
+                        'amount' => $this->get_cart_value(),
+                        'currency' => get_woocommerce_currency(),
+                    ]
+                ];
+
+                if (is_product()) {
+                    $post = get_post();
+                    $this->product = wc_get_product($post->ID);
+
+                    $pixelData['data']['product'] = [
+                        'stock' => $this->get_product_stock(),
+                        'image' => $this->get_product_image($this->product)
+                    ];
+                }
+            }
+
+            $pixelDataString = '';
+            if (!empty($pixelData)) {
+                $pixelDataString = 'window.nudgify = ' . json_encode($pixelData) . ';';
+            }
+
             echo implode("\n", array(
                 '<script>',
-                '   (function(){',
-                "       window.nudgify={uuid:{$uuid}};",
+                "   {$pixelDataString} ",
+                '   (function(w){',
+                '       var k="nudgify",n=w[k]||(w[k]={});',
+                "       n.uuid={$uuid};",
                 '       var d=document,s=d.createElement("script");',
                 "       s.src={$url};",
                 '       s.async=1;',
                 '       s.charset="utf-8";',
                 '       d.getElementsByTagName("head")[0].appendChild(s)',
-                '   })()',
+                '   })(window)',
                 '</script>',
             ));
+        }
+
+        public function post_woocommerce_order($orderId)
+        {
+            if (!$this->is_connected() || !nudgify_woocommerce_enabled()) {
+                return;
+            }
+
+            $siteKey = get_option('nudgify-site-key', '');
+            $apiKey = get_option('nudgify-api-token', '');
+
+            $order = wc_get_order($orderId);
+            $data = $this->prepare_order_data($order, $siteKey);
+
+            $response = wp_remote_post(NUDGIFY_ENDPOINT_WEBHOOK, [
+                'body' => wp_json_encode($data),
+                'timeout' => 5,
+                'headers' => [
+                    'Authorization' => "Bearer $apiKey",
+                    'Content-Type' => 'application/json'
+                ],
+            ]);
+
+            if (is_wp_error($response)) {
+                $this->log($response);
+                return false;
+            }
+
+            return true;
+        }
+
+        public function refresh_orders()
+        {
+            if (!$this->is_connected() || !nudgify_woocommerce_enabled()) {
+                return;
+            }
+
+            $siteKey = get_option('nudgify-site-key', '');
+            $apiKey = get_option('nudgify-api-token', '');
+
+            $data = [
+                'site_key' => $siteKey,
+                'orders' => []
+            ];
+
+            $orders = wc_get_orders([
+                'limit' => 10,
+                'orderby' => 'date',
+                'order' => 'DESC'
+            ]);
+
+            foreach ($orders as $order) {
+                $data['orders'][] = $this->prepare_order_data($order, $siteKey);
+            }
+
+            $response = wp_remote_post(NUDGIFY_ENDPOINT_SETUP, [
+                'body' => wp_json_encode($data),
+                'timeout' => 5,
+                'headers' => [
+                    'Authorization' => "Bearer $apiKey",
+                    'Content-Type' => 'application/json'
+                ],
+            ]);
+
+            if (is_wp_error($response)) {
+                $this->log($response);
+                return false;
+            }
+
+            return true;
+        }
+
+        public function connect()
+        {
+            $siteKey = get_option('nudgify-site-key', '');
+            $apiKey = get_option('nudgify-api-token', '');
+
+            if (empty($siteKey) || empty($apiKey)) {
+                update_option('nudgify-connected', 0);
+                return 1;
+            }
+
+            $data = [
+                'integration_identity' => NUDGIFY_INTEGRATION_NAME,
+                'site_key' => $siteKey
+            ];
+
+            $response = wp_remote_post(NUDGIFY_ENDPOINT_AUTH, [
+                'body' => wp_json_encode($data),
+                'timeout' => 5,
+                'headers' => [
+                    'Authorization' => "Bearer $apiKey",
+                    'Content-Type' => 'application/json'
+                ],
+            ]);
+
+            $result = is_wp_error($response) ? 0 : 1;
+
+            update_option('nudgify-connected', $result);
+
+            return $result;
         }
 
         public function sanitise_nudgify_site_key($siteKey)
@@ -87,15 +264,95 @@ if (!class_exists('Nudgify')) {
             return $siteKey;
         }
 
-        public function nudgify_options_form()
+        public function options_form()
         {
             require_once(NUDGIFY_PLUGIN_DIR . '/inc/options.php');
+        }
+
+        private function log($data)
+        {
+            file_put_contents(NUDGIFY_PLUGIN_DIR . '/log.log', date('Y-m-d H:i:s') . print_r($data, true) . PHP_EOL, FILE_APPEND);
+        }
+
+        private function prepare_order_data($order, $siteKey)
+        {
+            return [
+                'site_key' => $siteKey,
+                'order_id' => $order->get_id(),
+                'email' => $order->get_billing_email(),
+                'name' => implode(' ', [$order->get_billing_first_name(), $order->get_billing_last_name()]),
+                'ip' => $order->get_customer_ip_address(),
+                'date' => $this->get_order_date($order),
+                'line_items' => $this->get_order_items($order)
+            ];
+        }
+
+        private function is_connected()
+        {
+            return get_option('nudgify-connected');
+        }
+
+        private function get_order_items($order)
+        {
+            $products = [];
+
+            $items = $order->get_items();
+
+            foreach ($items as $item) {
+                $product = $item->get_product();
+
+                $products[] = [
+                    'item_id' => $product->get_id(),
+                    'item_name' => $product->get_title(),
+                    'item_link' => get_permalink($product->get_id()),
+                    'image_url' => $this->get_product_image($product),
+                ];
+            }
+
+            return $products;
+        }
+
+        private function get_order_date($order)
+        {
+            if (method_exists($order, 'get_date_created')) {
+                $date = $order->get_date_created();
+                if (!empty($date)) {
+                    return $date->date('Y-m-d H:i:s');
+                }
+            }
+
+            return date('Y-m-d H:i:s');
         }
 
         private function is_valid_site_key($siteKey)
         {
             $UUIDv4 = '/^[0-9A-F]{8}-[0-9A-F]{4}-4[0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}$/Di';
             return preg_match($UUIDv4, $siteKey);
+        }
+
+        private function get_product_stock()
+        {
+            if (!$this->product) {
+                return null;
+            }
+
+            return $this->product->get_stock_quantity();
+        }
+
+        private function get_product_image($product)
+        {
+            if (!$product) {
+                return null;
+            }
+
+            $image_id = $product->get_image_id();
+
+            return wp_get_attachment_image_url($image_id, 'thumbnail');
+        }
+
+        private function get_cart_value()
+        {
+            return floatval(preg_replace('#[^\d.]#', '', WC()->cart->get_cart_subtotal()));
         }
     }
 
