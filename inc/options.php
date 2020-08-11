@@ -20,6 +20,24 @@ defined('ABSPATH') or die("Restricted access!");
         <table class="form-table">
             <tr>
                 <th>
+                    <label for="nudgify-site-key">Site Key</label>
+                </th>
+                <td>
+                    <input 
+                        id="nudgify-site-key" 
+                        class="regular-text code" 
+                        name="nudgify-site-key" 
+                        type="text" 
+                        value="<?php echo esc_html(get_option('nudgify-site-key')); ?>" 
+                    />
+
+                    <p class="description">
+                        Go to your the <a href="https://app.nudgify.com/integrations/wordpress" target="_blank" rel="noopener">Wordpress Integration page</a> for your current site to find your Site Key.
+                    </p>
+                </td>
+            </tr>
+            <tr>
+                <th>
                     <label for="nudgify-api-token">API Key</label>
                 </th>
                 <td>
@@ -37,24 +55,6 @@ defined('ABSPATH') or die("Restricted access!");
                 </td>
             </tr>
 
-            <tr>
-                <th>
-                    <label for="nudgify-site-key">Site Key</label>
-                </th>
-                <td>
-                    <input 
-                        id="nudgify-site-key" 
-                        class="regular-text code" 
-                        name="nudgify-site-key" 
-                        type="text" 
-                        value="<?php echo esc_html(get_option('nudgify-site-key')); ?>" 
-                    />
-
-                    <p class="description">
-                        Go to your the <a href="https://app.nudgify.com/integrations/wordpress" target="_blank" rel="noopener">Wordpress Integration page</a> for your current site to find your Site Key.
-                    </p>
-                </td>
-            </tr>
         </table>
 
         <?php submit_button('Save'); ?>

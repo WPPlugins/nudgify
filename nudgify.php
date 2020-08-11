@@ -3,7 +3,7 @@
 Plugin Name: Nudgify
 Description: Install Nudgify on your WordPress website in less then 10 seconds. Integrate unique tracking code of Nudgify into every page of your website in one click.
 Author: Nudgify
-Version: 1.0.6
+Version: 1.0.7
 Author URI: https://nudgify.com
 License: GPLv2
 Plugin URI: https://nudgify.com/
@@ -118,6 +118,7 @@ if (!class_exists('Nudgify')) {
                     $this->product = wc_get_product($post->ID);
 
                     $pixelData['data']['product'] = [
+                        'id' => $this->product->get_id(),
                         'stock' => $this->get_product_stock(),
                         'image' => $this->get_product_image($this->product)
                     ];
