@@ -3,7 +3,7 @@
 Plugin Name: Nudgify
 Description: Install Nudgify on your WordPress website in less then 10 seconds. Integrate unique tracking code of Nudgify into every page of your website in one click.
 Author: Nudgify
-Version: 1.0.7
+Version: 1.0.8
 Author URI: https://nudgify.com
 License: GPLv2
 Plugin URI: https://nudgify.com/
@@ -318,11 +318,11 @@ if (!class_exists('Nudgify')) {
             if (method_exists($order, 'get_date_created')) {
                 $date = $order->get_date_created();
                 if (!empty($date)) {
-                    return $date->date('Y-m-d H:i:s');
+                    return gmdate('Y-m-d H:i:s', $date->getTimestamp());
                 }
             }
 
-            return date('Y-m-d H:i:s');
+            return gmdate('Y-m-d H:i:s', time());
         }
 
         private function is_valid_site_key($siteKey)
