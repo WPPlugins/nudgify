@@ -1,0 +1,8 @@
+{
+    "name": "convertize\/nudgify",
+    "description": "Nudgify",
+    "require": {
+        "sentry\/sentry": "1.11.0",
+        "monolog\/monolog": "1.25.5"
+    }
+}

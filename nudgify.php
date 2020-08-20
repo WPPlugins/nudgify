@@ -3,7 +3,7 @@
 Plugin Name: Nudgify
 Description: Install Nudgify on your WordPress website in less then 10 seconds. Integrate unique tracking code of Nudgify into every page of your website in one click.
 Author: Nudgify
-Version: 1.0.8
+Version: 1.0.9
 Author URI: https://nudgify.com
 License: GPLv2
 Plugin URI: https://nudgify.com/
@@ -11,26 +11,27 @@ Plugin URI: https://nudgify.com/
 
 defined('ABSPATH') or die('Restricted access!');
 
+define('NUDGIFY_PLUGIN_VERSION', '1.0.9');
 define('NUDGIFY_PLUGIN_SLUG', 'nudgify');
 define('NUDGIFY_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('NUDGIFY_PLUGIN_DIR', str_replace('\\', '/', dirname(__FILE__)));
 
-if (!function_exists('nudgify_woocommerce_enabled')) {
-    function nudgify_woocommerce_enabled()
-    {
-        return in_array('woocommerce/woocommerce.php', apply_filters('active_plugins', get_option('active_plugins')));
-    }
-}
+require_once(NUDGIFY_PLUGIN_DIR . '/includes/settings.php');
+require_once(NUDGIFY_PLUGIN_DIR . '/includes/functions.php');
+require_once(NUDGIFY_PLUGIN_DIR . '/build/vendor/scoper-autoload.php');
+
+\WP_Nudgify\Raven_Autoloader::register();
 
 if (!class_exists('Nudgify')) {
-    require_once(NUDGIFY_PLUGIN_DIR . '/settings.php');
-
     class Nudgify
     {
         private $product;
+        private $sentry;
 
         public function __construct()
         {
+            $this->sentry = new \WP_Nudgify\Raven_Client(NUDGIFY_SENTRY_DSN);
+
             $this->init_base();
             $this->init_woocommerce_orders();
         }
@@ -168,7 +169,10 @@ if (!class_exists('Nudgify')) {
             ]);
 
             if (is_wp_error($response)) {
-                $this->log($response);
+                $this->log('[post_woocommerce_order] Error sending order ', [
+                    'data' => $data,
+                    'errors' => $response->get_error_messages()
+                ]);
                 return false;
             }
 
@@ -209,7 +213,10 @@ if (!class_exists('Nudgify')) {
             ]);
 
             if (is_wp_error($response)) {
-                $this->log($response);
+                $this->log('[refresh_orders] Error sending orders ', [
+                    'data' => $data,
+                    'errors' => $response->get_error_messages()
+                ]);
                 return false;
             }
 
@@ -240,11 +247,20 @@ if (!class_exists('Nudgify')) {
                 ],
             ]);
 
-            $result = is_wp_error($response) ? 0 : 1;
+            if (is_wp_error($response)) {
+                $this->log('[connect] Error connecting woocommerce ', [
+                    'data' => $data,
+                    'errors' => $response->get_error_messages()
+                ]);
 
-            update_option('nudgify-connected', $result);
+                update_option('nudgify-connected', 0);
 
-            return $result;
+                return false;
+            }
+
+            update_option('nudgify-connected', 1);
+
+            return true;
         }
 
         public function sanitise_nudgify_site_key($siteKey)
@@ -267,12 +283,20 @@ if (!class_exists('Nudgify')) {
 
         public function options_form()
         {
-            require_once(NUDGIFY_PLUGIN_DIR . '/inc/options.php');
+            require_once(NUDGIFY_PLUGIN_DIR . '/includes/options.php');
         }
 
-        private function log($data)
+        private function log($message, $data)
         {
-            file_put_contents(NUDGIFY_PLUGIN_DIR . '/log.log', date('Y-m-d H:i:s') . print_r($data, true) . PHP_EOL, FILE_APPEND);
+            $data['debug'] = [
+                'nudgify_plugin_version' => NUDGIFY_PLUGIN_VERSION,
+                'site_url' => get_site_url(),
+                'php_version' => PHP_VERSION,
+                'wordpress_version' => get_bloginfo('version'),
+                'woocommerce_version' => nudgify_woocommerce_version()
+            ];
+
+            $this->sentry->captureMessage($message, $data);
         }
 
         private function prepare_order_data($order, $siteKey)
