@@ -3,7 +3,7 @@
 Plugin Name: Nudgify
 Description: Install Nudgify on your WordPress website in less then 10 seconds. Integrate unique tracking code of Nudgify into every page of your website in one click.
 Author: Nudgify
-Version: 1.0.9
+Version: 1.0.10
 Author URI: https://nudgify.com
 License: GPLv2
 Plugin URI: https://nudgify.com/
@@ -11,7 +11,7 @@ Plugin URI: https://nudgify.com/
 
 defined('ABSPATH') or die('Restricted access!');
 
-define('NUDGIFY_PLUGIN_VERSION', '1.0.9');
+define('NUDGIFY_PLUGIN_VERSION', '1.0.10');
 define('NUDGIFY_PLUGIN_SLUG', 'nudgify');
 define('NUDGIFY_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('NUDGIFY_PLUGIN_DIR', str_replace('\\', '/', dirname(__FILE__)));
@@ -126,10 +126,7 @@ if (!class_exists('Nudgify')) {
                 }
             }
 
-            $pixelDataString = '';
-            if (!empty($pixelData)) {
-                $pixelDataString = 'window.nudgify = ' . json_encode($pixelData) . ';';
-            }
+            $pixelDataString = $this->pixel_data_string($pixelData);
 
             echo implode("\n", array(
                 '<script>',
@@ -299,6 +296,30 @@ if (!class_exists('Nudgify')) {
             $this->sentry->captureMessage($message, $data);
         }
 
+        private function pixel_data_string($data)
+        {
+            if (empty($data)) {
+                return '';
+            }
+
+            $ini_precision = ini_get('precision');
+            $ini_serialize_precision = ini_get('serialize_precision');
+
+            if (version_compare(phpversion(), '7.1', '>=')) {
+                ini_set('precision', 17);
+                ini_set('serialize_precision', -1);
+            }
+
+            $pixelDataString = 'window.nudgify = ' . json_encode($data) . ';';
+
+            if (version_compare(phpversion(), '7.1', '>=')) {
+                ini_set('precision', $ini_precision);
+                ini_set('serialize_precision', $ini_serialize_precision);
+            }
+
+            return $pixelDataString;
+        }
+
         private function prepare_order_data($order, $siteKey)
         {
             return [
@@ -377,7 +398,7 @@ if (!class_exists('Nudgify')) {
 
         private function get_cart_value()
         {
-            return floatval(preg_replace('#[^\d.]#', '', WC()->cart->get_cart_subtotal()));
+            return floatval(WC()->cart->get_subtotal());
         }
     }
 

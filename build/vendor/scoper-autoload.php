@@ -6,8 +6,8 @@ $loader = require_once __DIR__.'/autoload.php';
 
 // Aliases for the whitelisted classes. For more information see:
 // https://github.com/humbug/php-scoper/blob/master/README.md#class-whitelisting
-if (!class_exists('ComposerAutoloaderInit9449d2d3105c26a78a1d04ec02bcfa08', false)) {
-    class_exists('WP_Nudgify\ComposerAutoloaderInit9449d2d3105c26a78a1d04ec02bcfa08');
+if (!class_exists('ComposerAutoloaderInitb2d1a873a384e9650e94c8dc62b4d6b7', false)) {
+    class_exists('WP_Nudgify\ComposerAutoloaderInitb2d1a873a384e9650e94c8dc62b4d6b7');
 }
 if (!class_exists('Raven_Serializer', false)) {
     class_exists('WP_Nudgify\Raven_Serializer');
