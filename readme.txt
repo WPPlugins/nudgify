@@ -4,7 +4,7 @@ Tags: fomo, Notifications, recent sales, social proof, woocommerce, sales pop
 Plugin URI: https://www.nudgify.com/
 Requires at least: 4.6
 Tested up to: 5.5.0
-Stable tag: 1.0.11
+Stable tag: 1.0.13
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,7 +56,7 @@ Nudgify goes beyond simple Social Proof (“[Sales Pop](https://www.nudgify.com/
 
 Not only does Nudgify offer a wide variety of Social Proof and FOMO notifications, it is also packed with unique features. These make Nudgify a user-friendly Social Proof app.
 
-- Website notifications (“Nudges”) work in [18+ languages](https://www.nudgify.com/social-proof-translations/?utm_source=wordpress&utm_medium=referral&utm_content=plugin-listing)
+- Website notifications (“Nudges”) work in [25+ languages](https://www.nudgify.com/social-proof-translations/?utm_source=wordpress&utm_medium=referral&utm_content=plugin-listing)
 - Nudges look great on mobile and desktop
 - Keep track of your Nudges with the analytics dashboard
 - Form Autocapture collects data easily

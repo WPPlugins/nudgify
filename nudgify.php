@@ -3,7 +3,7 @@
 Plugin Name: Nudgify
 Description: Install Nudgify on your WordPress website in less then 10 seconds. Integrate unique tracking code of Nudgify into every page of your website in one click.
 Author: Nudgify
-Version: 1.0.11
+Version: 1.0.13
 Author URI: https://nudgify.com
 License: GPLv2
 Plugin URI: https://nudgify.com/
@@ -11,16 +11,14 @@ Plugin URI: https://nudgify.com/
 
 defined('ABSPATH') or die('Restricted access!');
 
-define('NUDGIFY_PLUGIN_VERSION', '1.0.11');
+define('NUDGIFY_PLUGIN_VERSION', '1.0.13');
 define('NUDGIFY_PLUGIN_SLUG', 'nudgify');
 define('NUDGIFY_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('NUDGIFY_PLUGIN_DIR', str_replace('\\', '/', dirname(__FILE__)));
 
 require_once(NUDGIFY_PLUGIN_DIR . '/includes/settings.php');
 require_once(NUDGIFY_PLUGIN_DIR . '/includes/functions.php');
-require_once(NUDGIFY_PLUGIN_DIR . '/build/vendor/scoper-autoload.php');
-
-\WP_Nudgify\Raven_Autoloader::register();
+require_once(NUDGIFY_PLUGIN_DIR . '/sentry/autoload.php');
 
 if (!class_exists('Nudgify')) {
     class Nudgify
@@ -30,7 +28,16 @@ if (!class_exists('Nudgify')) {
 
         public function __construct()
         {
-            $this->sentry = new \WP_Nudgify\Raven_Client(NUDGIFY_SENTRY_DSN);
+            $this->sentry = new NudgifySentryClient(
+                new NudgifySentryDirectEventCapture(new NudgifySentryDSN(NUDGIFY_SENTRY_DSN)),
+                [
+                    new NudgifySentryEnvironmentReporter(),
+                    new NudgifySentryRequestReporter(),
+                    new NudgifySentryExceptionReporter(),
+                    new NudgifySentryClientSniffer(),
+                    new NudgifySentryClientIPDetector(),
+                ]
+            );
 
             $this->init_base();
             $this->init_woocommerce_orders();
@@ -293,7 +300,7 @@ if (!class_exists('Nudgify')) {
                 'woocommerce_version' => nudgify_woocommerce_version()
             ];
 
-            $this->sentry->captureMessage($message, $data);
+            $this->sentry->captureException(new Exception($message), null, $data);
         }
 
         private function pixel_data_string($data)
@@ -327,7 +334,7 @@ if (!class_exists('Nudgify')) {
                 'order_id' => $order->get_id(),
                 'email' => $order->get_billing_email(),
                 'name' => implode(' ', [$order->get_billing_first_name(), $order->get_billing_last_name()]),
-                'ip' => $order->get_customer_ip_address(),
+                'ip' => $this->get_order_ip($order),
                 'date' => $this->get_order_date($order),
                 'line_items' => $this->get_order_items($order)
             ];
@@ -349,7 +356,7 @@ if (!class_exists('Nudgify')) {
 
                 $products[] = [
                     'item_id' => $item->get_product_id(),
-					'item_variation_id' => $product->get_id(),
+                    'item_variation_id' => $product->get_id(),
                     'item_name' => $product->get_title(),
                     'item_link' => get_permalink($product->get_id()),
                     'image_url' => $this->get_product_image($product),
@@ -369,6 +376,29 @@ if (!class_exists('Nudgify')) {
             }
 
             return gmdate('Y-m-d H:i:s', time());
+        }
+
+        private function get_order_ip($order)
+        {
+            $ips = [];
+            $ipKeys = [
+                'HTTP_CLIENT_IP',
+                'HTTP_X_FORWARDED_FOR',
+                'HTTP_X_FORWARDED',
+                'REMOTE_ADDR'
+            ];
+
+            foreach ($ipKeys as $key) {
+                if (isset($_SERVER[$key])) {
+                    $ips[] = $_SERVER[$key];
+                }
+            }
+
+            $ips[] = $order->get_customer_ip_address();
+
+            $ips = array_unique($ips);
+
+            return reset($ips);
         }
 
         private function is_valid_site_key($siteKey)
