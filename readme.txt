@@ -4,7 +4,7 @@ Tags: fomo, Notifications, recent sales, social proof, woocommerce, sales pop
 Plugin URI: https://www.nudgify.com/
 Requires at least: 4.6
 Tested up to: 5.5.0
-Stable tag: 1.0.13
+Stable tag: 1.0.15
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,7 +22,7 @@ Choose from a library of website notifications ("Nudges") to build trust and cre
 
 Nudgify was built to make your website more engaging, so that you increase your conversions in a way that customers appreciate.
 
-With *over 10,000 downloads*, Nudgify has already helped thousands of businesses to make their websites more engaging. 
+With *over 10,000 downloads*, Nudgify has already helped thousands of businesses to make their websites more engaging.
 
 https://www.youtube.com/watch?v=mzBYjz0HD7Y
 
@@ -32,7 +32,7 @@ Social Proof is a huge factor in almost every online purchase.
 
 _**97% of people** look at reviews and testimonials for every online purchase_
 
-But it has to be recent for people to trust it. 
+But it has to be recent for people to trust it.
 
 _**85% of people** don't trust reviews older than 3 months_
 
@@ -40,7 +40,7 @@ Live Social Proof Notifications create real-time Social Proof out of recent acti
 
 _Social proof notifications increase conversions by up to **15%**_
 
-Not only that, but Nudgify can help to reduce your cart abandonment rate. The average eCommerce store throws away **69.57%** of their sales every day - due to cart abandonment. By building trust in your store and showing important information (like delivery details) early in the checkout process, Nudgify could save you twice as many sales as abandoned cart emails. 
+Not only that, but Nudgify can help to reduce your cart abandonment rate. The average eCommerce store throws away **69.57%** of their sales every day - due to cart abandonment. By building trust in your store and showing important information (like delivery details) early in the checkout process, Nudgify could save you twice as many sales as abandoned cart emails.
 
 
 = MORE THAN JUST A SOCIAL PROOF APP =
@@ -65,7 +65,7 @@ Not only does Nudgify offer a wide variety of Social Proof and FOMO notification
 
 = HUNDREDS OF INTEGRATIONS =
 
-Nudgify can be [integrated with the apps](https://www.nudgify.com/integrations/?utm_source=wordpress&utm_medium=referral&utm_content=plugin-listing) you are already using, to show activity from different platforms. 
+Nudgify can be [integrated with the apps](https://www.nudgify.com/integrations/?utm_source=wordpress&utm_medium=referral&utm_content=plugin-listing) you are already using, to show activity from different platforms.
 
 - Integrate your Social Proof notifications with [MailChimp](https://www.nudgify.com/mailchimp-integration/?utm_source=wordpress&utm_medium=referral)
 - Integrate your Review notifications with [Trustpilot](https://www.nudgify.com/trustpilot-integration/?utm_source=wordpress&utm_medium=referral) or [Google Reviews](https://www.nudgify.com/google-reviews-integration/?utm_source=wordpress&utm_medium=referral)
@@ -73,7 +73,7 @@ Nudgify can be [integrated with the apps](https://www.nudgify.com/integrations/?
 
 = HOW DOES IT WORK? =
 
-You simply add Nudges to whichever pages you want and keep track of them with the app’s built-in analytics. 
+You simply add Nudges to whichever pages you want and keep track of them with the app’s built-in analytics.
 
 Nudgify suggests the best messages for your page type, your goals and your industry. Once you have chosen the best Nudges and configured them, information like new sign-ups, reviews and purchases is gathered in real-time.
 
@@ -87,17 +87,17 @@ Everything is automatic, which is why Nudgify is one of the fastest-growing Word
 
 == FAQ ==
 
-= What makes Nudgify unique? = 
+= What makes Nudgify unique? =
 
-Unlike other Social Proof plugins or Wordpress/WooCommerce Sales Notifications, Nudgify was designed to add **real-world context** to your website. 
+Unlike other Social Proof plugins or Wordpress/WooCommerce Sales Notifications, Nudgify was designed to add **real-world context** to your website.
 
 Nudges create a more human user experience, increasing your sales and sign-ups AND improving your user experience. Not only is it much more than a simple Social Proof app for Wordpress, it is also a customer-friendly alternative.
- 
+
 - Elegant and non-intrusive messages
 - Solutions for every industry and any budget
 - Built for humans – easy to use
 
-Because of the range of messages you can display, and the focus on context rather than sales, Nudgify is a popular alternative to Provesource, FOMO, Beeketing, Fera.ai, Trustpulse and Useproof. 
+Because of the range of messages you can display, and the focus on context rather than sales, Nudgify is a popular alternative to Provesource, FOMO, Beeketing, Fera.ai, Trustpulse and Useproof.
 
 
 = What does the Free Trial include? =
