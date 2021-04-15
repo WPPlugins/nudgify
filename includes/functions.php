@@ -19,3 +19,77 @@ if (!function_exists('nudgify_woocommerce_version')) {
         return 'NA';
     }
 }
+
+if (!function_exists('nudgify_feedback_message')) {
+    function nudgify_feedback_message($section)
+    {
+        $feedbackAvailable = get_transient("nudgify_feedback_message_{$section}");
+        if (empty($_GET['page']) || $_GET['page'] !== 'nudgify' || empty($feedbackAvailable)) {
+            return '';
+        }
+        
+        $data = json_decode($feedbackAvailable, true);
+
+        delete_transient("nudgify_feedback_message_{$section}");
+
+        $group = empty($data['group']) ? null : $data['group'];
+        $code = empty($data['code']) ? null : $data['code'];
+
+        $messages = [
+            'connect' => [
+                '200' => [
+                    'message' => 'Connection is working properly',
+                    'type' => 'success',
+                ],
+                '422' => [
+                    'message' => 'Please supply a valid Site Key and API Key',
+                    'type' => 'error',
+                ],
+                '500' => [
+                    'message' => 'There was an error submitting the orders',
+                    'type' => 'error',
+                ],
+            ],
+            'manualsync' => [
+                '200' => [
+                    'message' => 'Orders synced successfully',
+                    'type' => 'success',
+                ],
+                '422' => [
+                    'message' => 'Enabled Nudgify needs to sync orders',
+                    'type' => 'error',
+                ],
+                '424' => [
+                    'message' => 'Please supply a valid Site Key and API Key',
+                    'type' => 'error',
+                ],
+                '500' => [
+                    'message' => 'Error connecting woocommerce',
+                    'type' => 'error',
+                ],
+            ],
+        ];
+
+        if (empty($messages[$group][$code])) {
+            return '';
+        }
+
+        return '
+            <div class="notice is-dismissible notice-' . $messages[$group][$code]['type'] . '">
+                <p><b>' . $messages[$group][$code]['message'] . '</b></p>
+            </div>
+        ';
+    }
+}
+
+if (!function_exists('nudgify_write_log')) {
+    function nudgify_write_log($log) {
+        if (true === WP_DEBUG) {
+            if (is_array($log) || is_object($log)) {
+                error_log(print_r($log, true));
+            } else {
+                error_log($log);
+            }
+        }
+    }
+}

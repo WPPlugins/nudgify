@@ -35,6 +35,19 @@ class NudgifySentryDSN
         $this->dsn = $dsn;
 
         $url = parse_url($dsn);
+        
+        if (empty($url['user'])) {
+            $url['user'] = null;
+        }
+        if (empty($url['scheme'])) {
+            $url['scheme'] = null;
+        }
+        if (empty($url['host'])) {
+            $url['host'] = null;
+        }
+        if (empty($url['path'])) {
+            $url['path'] = null;
+        }
 
         $auth_header = implode(
             ", ",

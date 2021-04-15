@@ -6,4 +6,4 @@ define('NUDGIFY_SENTRY_DSN', 'https://d87c9d7e46444153bc336c9ef445cd11@o369167.i
 define('NUDGIFY_PIXEL_BASE', 'https://pixel.nudgify.com');
 define('NUDGIFY_ENDPOINT_AUTH', 'https://app.nudgify.com/api/connect');
 define('NUDGIFY_ENDPOINT_WEBHOOK', 'https://collect.nudgify.com/api/wordpress/webhook');
-define('NUDGIFY_ENDPOINT_SETUP', 'https://collect.nudgify.com/api/wordpress/setup');
+define('NUDGIFY_ENDPOINT_SYNC', 'https://collect.nudgify.com/api/wordpress/sync');
