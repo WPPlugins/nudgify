@@ -3,7 +3,7 @@
 Plugin Name: Nudgify
 Description: Install Nudgify on your WordPress website in less then 10 seconds. Integrate unique tracking code of Nudgify into every page of your website in one click.
 Author: Nudgify
-Version: 1.1.0
+Version: 1.1.1
 Author URI: https://nudgify.com
 License: GPLv2
 Plugin URI: https://nudgify.com/
@@ -11,7 +11,7 @@ Plugin URI: https://nudgify.com/
 
 defined('ABSPATH') or die('Restricted access!');
 
-define('NUDGIFY_PLUGIN_VERSION', '1.1.0');
+define('NUDGIFY_PLUGIN_VERSION', '1.1.1');
 define('NUDGIFY_PLUGIN_SLUG', 'nudgify');
 define('NUDGIFY_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('NUDGIFY_PLUGIN_DIR', str_replace('\\', '/', dirname(__FILE__)));
@@ -151,28 +151,45 @@ if (!class_exists('Nudgify')) {
                     $post = get_post();
                     $this->product = wc_get_product($post->ID);
 
+                    $productStock = $this->get_product_stock();
+
+                    if (is_null($productStock) && $this->product->is_type('variable')) {
+                        $productStock = 0;
+                        $variations = $this->product->get_available_variations();
+                        foreach ($variations as $variation) {
+                            $productStock += $variation['max_qty'];
+                        }
+                    }
+
                     $pixelData['data']['product'] = [
                         'id' => $this->product->get_id(),
-                        'stock' => $this->get_product_stock(),
+                        'stock' => $productStock,
                         'image' => $this->get_product_image($this->product)
                     ];
                 }
             }
-
             $pixelDataString = $this->pixel_data_string($pixelData);
 
             echo implode("\n", array(
                 '<script>',
-                "   {$pixelDataString} ",
-                '   (function(w){',
-                '       var k="nudgify",n=w[k]||(w[k]={});',
-                "       n.uuid={$uuid};",
-                '       var d=document,s=d.createElement("script");',
-                "       s.src={$url};",
-                '       s.async=1;',
-                '       s.charset="utf-8";',
-                '       d.getElementsByTagName("head")[0].appendChild(s)',
-                '   })(window)',
+                "    {$pixelDataString} ",
+                '    jQuery(document).on("show_variation", function (event, variant) {',
+                '        if (!variant.is_in_stock) return; ',
+                '        window.nudgify.product({',
+                '            id: variant.variation_id || null,',
+                '            stock: variant.max_qty || null,',
+                '            image: variant.image.thumb_src || null,',
+                '        })',
+                '    });',
+                '    (function(w){',
+                '        var k="nudgify",n=w[k]||(w[k]={});',
+                "        n.uuid={$uuid};",
+                '        var d=document,s=d.createElement("script");',
+                "        s.src={$url};",
+                '        s.async=1;',
+                '        s.charset="utf-8";',
+                '        d.getElementsByTagName("head")[0].appendChild(s)',
+                '    })(window)',
                 '</script>',
             ));
         }
