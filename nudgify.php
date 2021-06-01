@@ -3,7 +3,7 @@
 Plugin Name: Nudgify
 Description: Install Nudgify on your WordPress website in less then 10 seconds. Integrate unique tracking code of Nudgify into every page of your website in one click.
 Author: Nudgify
-Version: 1.1.4
+Version: 1.2.0
 Author URI: https://nudgify.com
 License: GPLv2
 Plugin URI: https://nudgify.com/
@@ -11,7 +11,7 @@ Plugin URI: https://nudgify.com/
 
 defined('ABSPATH') or die('Restricted access!');
 
-define('NUDGIFY_PLUGIN_VERSION', '1.1.4');
+define('NUDGIFY_PLUGIN_VERSION', '1.2.0');
 define('NUDGIFY_PLUGIN_SLUG', 'nudgify');
 define('NUDGIFY_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('NUDGIFY_PLUGIN_DIR', str_replace('\\', '/', dirname(__FILE__)));
@@ -88,6 +88,8 @@ if (!class_exists('Nudgify')) {
 
             add_action('admin_action_' . NudgifyOptions::DO_MANUAL_SYNC, [$this, 'sync_orders_manually']);
             add_action('woocommerce_checkout_order_processed', [$this, 'post_woocommerce_order']);
+            add_action('woocommerce_order_status_cancelled', [$this, 'post_woocommerce_cancellation']);
+            add_action('woocommerce_order_status_refunded', [$this, 'post_woocommerce_cancellation']);
         }
 
         public function init_settings()
@@ -217,6 +219,29 @@ if (!class_exists('Nudgify')) {
             return $response['successful'];
         }
 
+        public function post_woocommerce_cancellation($orderId)
+        {
+            $enabled = get_option(NudgifyOptions::ENABLED, true);
+            $autosync = get_option(NudgifyOptions::AUTOSYNC, true);
+
+            if (!(nudgify_woocommerce_enabled() && $enabled && $autosync)) {
+                return;
+            }
+
+            $siteKey = get_option(NudgifyOptions::SITE_KEY);
+            $apiToken = get_option(NudgifyOptions::API_TOKEN);
+
+            $data = [
+                'site_key' => $siteKey,
+                'order_id' => $orderId,
+                'action' => 'cancelled'
+            ];;
+
+            $response = $this->post(NUDGIFY_ENDPOINT_WEBHOOK, $data, $apiToken);
+
+            return $response['successful'];
+        }
+
         public function sync_orders_manually()
         {
             $enabled = get_option(NudgifyOptions::ENABLED, true);
@@ -242,10 +267,15 @@ if (!class_exists('Nudgify')) {
                 'orders' => []
             ];
 
+            $acceptedStatuses = array_filter(array_keys(wc_get_order_statuses()), function ($status) {
+                return !in_array($status, ['wc-refunded', 'wc-cancelled']);
+            });
+
             $orders = wc_get_orders([
                 'limit' => 30,
                 'orderby' => 'date',
-                'order' => 'DESC'
+                'order' => 'DESC',
+                'status' => $acceptedStatuses
             ]);
 
             foreach ($orders as $order) {
@@ -388,11 +418,17 @@ if (!class_exists('Nudgify')) {
 
         private function prepare_order_data($order, $siteKey)
         {
+            $lastname = $order->get_billing_last_name();
+            if (strlen($lastname) > 0) {
+                $lastname = $lastname[0];
+            }
+
             return [
                 'site_key' => $siteKey,
                 'order_id' => $order->get_id(),
+                'action' => 'created',
                 'email' => $order->get_billing_email(),
-                'name' => implode(' ', [$order->get_billing_first_name(), $order->get_billing_last_name()]),
+                'name' => implode(' ', [$order->get_billing_first_name(), $lastname]),
                 'city' => $order->get_billing_city(),
                 'state' => $order->get_billing_state(),
                 'country' => $order->get_billing_country(),
