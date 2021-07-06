@@ -1,10 +1,10 @@
-=== Social Proof and FOMO Notifications by Nudgify - the Social Proof App for Wordpress ===
+=== Nudgify Social Proof, Sales Popup & FOMO – Best WordPress Social Proof Plugin ===
 Contributors: Convertize
-Tags: fomo, Notifications, recent sales, social proof, woocommerce, sales pop
+Tags: fomo, Notifications, recent sales, social proof, Sales pop
 Plugin URI: https://www.nudgify.com/
 Requires at least: 4.6
 Tested up to: 5.7.1
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
