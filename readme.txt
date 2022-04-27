@@ -4,7 +4,7 @@ Tags: fomo, Notifications, recent sales, social proof, Sales pop
 Plugin URI: https://www.nudgify.com/
 Requires at least: 4.6
 Tested up to: 5.9.2
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,7 +49,7 @@ Nudgify goes beyond simple Social Proof (“[Sales Pop](https://www.nudgify.com/
 
 - [Recent Activity Nudges](https://www.nudgify.com/recent-activity-nudge/?utm_source=wordpress&utm_medium=referral&utm_content=plugin-listing) show when a sale takes place, creating instant Social Proof for your Wordpress website. You can integrate Recent Activity (“Sales Pop”) Nudges with your other apps, to show activity taking place anywhere in your funnel
 - [Popularity Nudges](https://www.nudgify.com/popularity-nudge/?utm_source=wordpress&utm_medium=referral&utm_content=plugin-listing) (Sometimes called “Visitor Counter” notifications) show how many people have viewed a page or product. By making this information visible, popularity Nudges create urgency.
-- [Trustpilot and Google Review Nudges](https://www.nudgify.com/review-nudge/?utm_source=wordpress&utm_medium=referral&utm_content=plugin-listing) add your best reviews to any page, building confidence in your business. Review notifications allow you to build trust in your Wordpress website, reducing abandoned baskets and increasing your sales.
+- [Google Review Nudges](https://www.nudgify.com/review-nudge/?utm_source=wordpress&utm_medium=referral&utm_content=plugin-listing) add your best reviews to any page, building confidence in your business. Review notifications allow you to build trust in your Wordpress website, reducing abandoned baskets and increasing your sales.
 - [Custom Nudges](https://www.nudgify.com/custom-notification/?utm_source=wordpress&utm_medium=referral&utm_content=plugin-listing) allow you to share key information at any stage of the customer journey. By drawing attention to special offers, discounts, announcements or industry awards, you can make sure visitors see what’s most important.
 
 = PACKED WITH UNIQUE FEATURES =
@@ -68,7 +68,7 @@ Not only does Nudgify offer a wide variety of Social Proof and FOMO notification
 Nudgify can be [integrated with the apps](https://www.nudgify.com/integrations/?utm_source=wordpress&utm_medium=referral&utm_content=plugin-listing) you are already using, to show activity from different platforms.
 
 - Integrate your Social Proof notifications with [MailChimp](https://www.nudgify.com/mailchimp-integration/?utm_source=wordpress&utm_medium=referral)
-- Integrate your Review notifications with [Trustpilot](https://www.nudgify.com/trustpilot-integration/?utm_source=wordpress&utm_medium=referral) or [Google Reviews](https://www.nudgify.com/google-reviews-integration/?utm_source=wordpress&utm_medium=referral)
+- Integrate your Review notifications with [Google Reviews](https://www.nudgify.com/google-reviews-integration/?utm_source=wordpress&utm_medium=referral)
 - Show sign-ups, sales and bookings from hundreds of apps through [Zapier](https://www.nudgify.com/zapier-integration/), including PayPal, Stripe, SendinBlue, Eventbrite, Intercom, Privy, Prestashop, Constant Contact, Campaign Monitor, and hundreds more...
 
 = HOW DOES IT WORK? =
