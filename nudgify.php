@@ -3,7 +3,7 @@
 Plugin Name: Nudgify
 Description: Install Nudgify on your WordPress website in less then 10 seconds. Integrate unique tracking code of Nudgify into every page of your website in one click.
 Author: Nudgify
-Version: 1.2.3
+Version: 1.2.4
 Author URI: https://nudgify.com
 License: GPLv2
 Plugin URI: https://nudgify.com/
@@ -87,6 +87,7 @@ if (!class_exists('Nudgify')) {
             }
 
             add_action('admin_action_' . NudgifyOptions::DO_MANUAL_SYNC, [$this, 'sync_orders_manually']);
+            add_action('woocommerce_new_order', [$this, 'post_woocommerce_order']);
             add_action('woocommerce_checkout_order_processed', [$this, 'post_woocommerce_order']);
             add_action('woocommerce_order_status_cancelled', [$this, 'post_woocommerce_cancellation']);
             add_action('woocommerce_order_status_refunded', [$this, 'post_woocommerce_cancellation']);
@@ -206,7 +207,7 @@ if (!class_exists('Nudgify')) {
             ));
         }
 
-        public function post_woocommerce_order($orderId)
+        public function post_woocommerce_order($orderId, $orderDetails = [])
         {
             $enabled = get_option(NudgifyOptions::ENABLED, true);
             $autosync = get_option(NudgifyOptions::AUTOSYNC, true);
