@@ -3,7 +3,7 @@
 Plugin Name: Nudgify
 Description: Install Nudgify on your WordPress website in less then 10 seconds. Integrate unique tracking code of Nudgify into every page of your website in one click.
 Author: Nudgify
-Version: 1.2.7
+Version: 1.2.8
 Author URI: https://nudgify.com
 License: GPLv2
 Plugin URI: https://nudgify.com/
@@ -11,7 +11,7 @@ Plugin URI: https://nudgify.com/
 
 defined('ABSPATH') or die('Restricted access!');
 
-define('NUDGIFY_PLUGIN_VERSION', '1.2.7');
+define('NUDGIFY_PLUGIN_VERSION', '1.2.9');
 define('NUDGIFY_PLUGIN_SLUG', 'nudgify');
 define('NUDGIFY_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('NUDGIFY_PLUGIN_DIR', str_replace('\\', '/', dirname(__FILE__)));
@@ -88,6 +88,11 @@ if (!class_exists('Nudgify')) {
 
             add_action('admin_action_' . NudgifyOptions::DO_MANUAL_SYNC, [$this, 'sync_orders_manually']);
             add_action('woocommerce_new_order', [$this, 'post_woocommerce_order']);
+            add_action('woocommerce_add_to_cart', [$this, 'post_woocommerce_add_to_cart'], 10, 6);
+            add_action('woocommerce_remove_cart_item', [$this, 'post_woocommerce_remove_from_cart'], 10, 6);
+            add_action('woocommerce_after_cart_item_quantity_update', [$this, 'post_woocommerce_update_cart_item_quantity'], 10, 6);
+            
+        
             add_action('woocommerce_checkout_order_processed', [$this, 'post_woocommerce_order']);
             add_action('woocommerce_order_status_cancelled', [$this, 'post_woocommerce_cancellation']);
             add_action('woocommerce_order_status_refunded', [$this, 'post_woocommerce_cancellation']);
@@ -226,6 +231,105 @@ if (!class_exists('Nudgify')) {
             $response = $this->post(NUDGIFY_ENDPOINT_WEBHOOK, $data, $apiToken);
 
             return $response['successful'];
+        }
+
+        public function post_woocommerce_add_to_cart( $cart_id, $product_id = null, $quantity=0) {
+            $enabled = get_option(NudgifyOptions::ENABLED, true);
+            $autosync = get_option(NudgifyOptions::AUTOSYNC, true);
+
+            if (!(nudgify_woocommerce_enabled() && $enabled && $autosync)) {
+                return;
+            }
+
+            $siteKey = get_option(NudgifyOptions::SITE_KEY);
+            $apiToken = get_option(NudgifyOptions::API_TOKEN);
+
+            if (is_null(WC()->session->get('nudgify_cart_id')) ) {
+                WC()->session->set('nudgify_cart_id', uniqid());
+            }
+
+            $cart_id = WC()->session->get('nudgify_cart_id');
+
+            $data = [
+                'action' => 'add_to_cart',
+                'site_key' => $siteKey,
+                'cart_id' => $cart_id,
+                'product_id' => $product_id,
+                'quantity' => $quantity,
+                'product' => $this->prepare_product_data($product_id),
+            ];
+            
+            $response = $this->post(NUDGIFY_ENDPOINT_WEBHOOK, $data, $apiToken);
+            return $response['successful'];
+        }
+
+        public function post_woocommerce_update_cart_item_quantity($cart_item_key, $quantity = 0, $old_quantity = 0, $cart = null) {
+            $enabled = get_option(NudgifyOptions::ENABLED, true);
+            $autosync = get_option(NudgifyOptions::AUTOSYNC, true);
+
+            if (!(nudgify_woocommerce_enabled() && $enabled && $autosync)) {
+                return;
+            }
+
+            if ($quantity == $old_quantity ) {
+                return;
+            }
+
+            $siteKey = get_option(NudgifyOptions::SITE_KEY);
+            $apiToken = get_option(NudgifyOptions::API_TOKEN);
+
+            if (is_null(WC()->session->get('nudgify_cart_id')) ) {
+                WC()->session->set('nudgify_cart_id', uniqid());
+            }
+
+            $cart_id = WC()->session->get('nudgify_cart_id');
+            
+            $product_id = $cart->cart_contents[$cart_item_key]['product_id'];
+
+            $data = [
+                'action' => 'update_cart_item',
+                'site_key' => $siteKey,
+                'cart_id' => $cart_id,
+                'product_id' => $product_id,
+                'quantity' => $quantity,
+                'product' => $this->prepare_product_data($product_id),
+            ];
+            
+            $response = $this->post(NUDGIFY_ENDPOINT_WEBHOOK, $data, $apiToken);
+            return $response['successful'];
+        }
+        
+        public function post_woocommerce_remove_from_cart($cart_item_key, $cart = null)
+        {
+            $enabled = get_option(NudgifyOptions::ENABLED, true);
+            $autosync = get_option(NudgifyOptions::AUTOSYNC, true);
+
+            if (!(nudgify_woocommerce_enabled() && $enabled && $autosync)) {
+                return;
+            }
+
+            if (is_null(WC()->session->get('nudgify_cart_id')) ) {
+                return;
+            }
+            
+            $cart_id = WC()->session->get('nudgify_cart_id');           
+
+            $siteKey = get_option(NudgifyOptions::SITE_KEY);
+            $apiToken = get_option(NudgifyOptions::API_TOKEN);
+
+            $product_id = $cart->cart_contents[$cart_item_key]['product_id']; 
+
+            $data = [
+                'action' => 'remove_from_cart',
+                'cart_item_key' => $cart_item_key,
+                'site_key' => $siteKey,  
+                'cart_id' => $cart_id,
+                'product_id' => $product_id,
+                'product' => $this->prepare_product_data($product_id),
+            ];
+
+            $response = $this->post(NUDGIFY_ENDPOINT_WEBHOOK, $data, $apiToken);
+            return $response['successful'];            
         }
 
         public function post_woocommerce_cancellation($orderId)
@@ -450,6 +554,18 @@ if (!class_exists('Nudgify')) {
                 'ip' => $this->get_order_ip($order),
                 'date' => $this->get_order_date($order),
                 'line_items' => $this->get_order_items($order)
+            ];
+        }
+
+        private function prepare_product_data($product_id)
+        {
+            $product = wc_get_product( $product_id );
+            return [
+                'item_id' => $product->get_id(),
+                'item_variation_id' => $product->get_id(),
+                'item_name' => $product->get_title(),
+                'item_link' => get_permalink($product->get_id()),
+                'image_url' => $this->get_product_image($product)
             ];
         }
 
