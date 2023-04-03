@@ -3,7 +3,7 @@
 Plugin Name: Nudgify
 Description: Install Nudgify on your WordPress website in less then 10 seconds. Integrate unique tracking code of Nudgify into every page of your website in one click.
 Author: Nudgify
-Version: 1.2.9
+Version: 1.3.0
 Author URI: https://nudgify.com
 License: GPLv2
 Plugin URI: https://nudgify.com/
@@ -11,7 +11,7 @@ Plugin URI: https://nudgify.com/
 
 defined('ABSPATH') or die('Restricted access!');
 
-define('NUDGIFY_PLUGIN_VERSION', '1.2.9');
+define('NUDGIFY_PLUGIN_VERSION', '1.3.0');
 define('NUDGIFY_PLUGIN_SLUG', 'nudgify');
 define('NUDGIFY_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('NUDGIFY_PLUGIN_DIR', str_replace('\\', '/', dirname(__FILE__)));
@@ -96,6 +96,9 @@ if (!class_exists('Nudgify')) {
             add_action('woocommerce_checkout_order_processed', [$this, 'post_woocommerce_order']);
             add_action('woocommerce_order_status_cancelled', [$this, 'post_woocommerce_cancellation']);
             add_action('woocommerce_order_status_refunded', [$this, 'post_woocommerce_cancellation']);
+
+            add_action('wp_ajax_nudgify_apply_discount', [$this, 'apply_discount'] );
+            add_action('wp_ajax_nudgify_check_discount', [$this, 'check_discount_applied'] );
         }
 
         public function init_settings()
@@ -312,7 +315,8 @@ if (!class_exists('Nudgify')) {
                 return;
             }
             
-            $cart_id = WC()->session->get('nudgify_cart_id');           
+            $cart_id = WC()->session->get('nudgify_cart_id');
+            
 
             $siteKey = get_option(NudgifyOptions::SITE_KEY);
             $apiToken = get_option(NudgifyOptions::API_TOKEN);
@@ -329,6 +333,7 @@ if (!class_exists('Nudgify')) {
             ];
 
             $response = $this->post(NUDGIFY_ENDPOINT_WEBHOOK, $data, $apiToken);
+
             return $response['successful'];            
         }
 
@@ -413,6 +418,40 @@ if (!class_exists('Nudgify')) {
 
             wp_redirect(admin_url('admin.php?page=nudgify'));
             exit();
+        }
+
+        public function apply_discount() {        
+            $discountCode = $_POST['code'] ?? null;
+            
+            if (!WC()->cart->has_discount($discountCode)) {
+                WC()->cart->apply_coupon($discountCode);
+                echo json_encode(["status" => true]);
+            } else {
+                echo json_encode(["status" => false]);
+            }
+
+            wp_die();
+        }  
+
+        public function check_discount_applied() {
+            $discountCode = $_POST['code'] ?? null;
+
+            $response = ["status" => true];
+
+            if (!WC()->cart->has_discount($discountCode)) {
+                $response = ["status" => false];
+            } 
+
+            // check for valid discount code
+            if (wc_get_coupon_id_by_code( $discountCode ) ) {
+                $response['valid'] = true;
+            } else {
+                $response['valid'] = false;
+            }
+
+
+            echo json_encode($response);
+            wp_die();
         }
 
         public function connect()
