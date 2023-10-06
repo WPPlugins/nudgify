@@ -3,7 +3,7 @@
 Plugin Name: Nudgify
 Description: Install Nudgify on your WordPress website in less then 10 seconds. Integrate unique tracking code of Nudgify into every page of your website in one click.
 Author: Nudgify
-Version: 1.3.2
+Version: 1.3.3
 Author URI: https://nudgify.com
 License: GPLv2
 Plugin URI: https://nudgify.com/
@@ -596,16 +596,26 @@ if (!class_exists('Nudgify')) {
             ];
         }
 
+        /**
+         * Prepares the product data.
+         *
+         * @param int $product_id The ID of the product.
+         * @return array The prepared product data.
+         */
         private function prepare_product_data($product_id)
         {
             $product = wc_get_product( $product_id );
-            return [
-                'item_id' => $product->get_id(),
-                'item_variation_id' => $product->get_id(),
-                'item_name' => $product->get_title(),
-                'item_link' => get_permalink($product->get_id()),
-                'image_url' => $this->get_product_image($product)
-            ];
+            if( $product ) {
+                return [
+                    'item_id' => $product->get_id(),
+                    'item_variation_id' => $product->get_id(),
+                    'item_name' => $product->get_title(),
+                    'item_link' => get_permalink($product->get_id()),
+                    'image_url' => $this->get_product_image($product)
+                ];
+            }
+
+            return [];  
         }
 
         private function get_order_items($order)
