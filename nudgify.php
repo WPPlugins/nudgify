@@ -3,7 +3,7 @@
 Plugin Name: Nudgify
 Description: Install Nudgify on your WordPress website in less then 10 seconds. Integrate unique tracking code of Nudgify into every page of your website in one click.
 Author: Nudgify
-Version: 1.3.3
+Version: 1.3.4
 Author URI: https://nudgify.com
 License: GPLv2
 Plugin URI: https://nudgify.com/
@@ -11,7 +11,7 @@ Plugin URI: https://nudgify.com/
 
 defined('ABSPATH') or die('Restricted access!');
 
-define('NUDGIFY_PLUGIN_VERSION', '1.3.1');
+define('NUDGIFY_PLUGIN_VERSION', '1.3.4');
 define('NUDGIFY_PLUGIN_SLUG', 'nudgify');
 define('NUDGIFY_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('NUDGIFY_PLUGIN_DIR', str_replace('\\', '/', dirname(__FILE__)));
@@ -361,25 +361,31 @@ if (!class_exists('Nudgify')) {
         }
 
         public function sync_orders_manually()
-        {
+        {				
+            $nonce = $_REQUEST['nudgify_manual_sync_nonce'] ?? '';
+			
+            if ( ! wp_verify_nonce( $nonce, 'nudgify_manual_sync_nonce' ) ) {
+				echo nudgify_build_feedback_message('manualsync', '419');
+                
+                exit();
+            }
+			
             $enabled = get_option(NudgifyOptions::ENABLED, true);
             $siteKey = get_option(NudgifyOptions::SITE_KEY);
             $apiToken = get_option(NudgifyOptions::API_TOKEN);
 
             if (!(nudgify_woocommerce_enabled() && $enabled)) {
-                $this->add_feedback_message('manualsync', '423');
+				echo nudgify_build_feedback_message('manualsync', '423');
 
-                wp_redirect(admin_url('admin.php?page=nudgify'));
                 exit();
             }
-
+			
             if (!($siteKey && $apiToken)) {
-                $this->add_feedback_message('manualsync', '424');
+				echo nudgify_build_feedback_message('manualsync', '424');
 
-                wp_redirect(admin_url('admin.php?page=nudgify'));
-                exit();
+				exit();
             }
-
+			
             $data = [
                 'site_key' => $siteKey,
                 'orders' => []
@@ -395,7 +401,7 @@ if (!class_exists('Nudgify')) {
                 'order' => 'DESC',
                 'status' => $acceptedStatuses
             ]);
-
+			
             foreach ($orders as $order) {
                 // guard agains OrderRefund or OrderCancelled
                 if (! method_exists($order, 'get_billing_last_name')) {
@@ -407,16 +413,15 @@ if (!class_exists('Nudgify')) {
 
                 $data['orders'][] = $orderData;
             }
+			
 
             $response = $this->post(NUDGIFY_ENDPOINT_SYNC, $data, $apiToken);
 
             if ($response['successful']) {
                 update_option(NudgifyOptions::CONNECTED, 1);
             }
+			echo nudgify_build_feedback_message('manualsync', '200');
 
-            $this->add_feedback_message('manualsync', $response['code']);
-
-            wp_redirect(admin_url('admin.php?page=nudgify'));
             exit();
         }
 

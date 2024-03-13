@@ -94,6 +94,7 @@ defined('ABSPATH') or die("Restricted access!");
         <?php echo nudgify_feedback_message('manualsync'); ?>
         <form action="<?php echo admin_url('admin.php'); ?>" method="post" id="nudgify-form-manualsync">
             <input type="hidden" name="action" value="<?php echo NudgifyOptions::DO_MANUAL_SYNC; ?>" />
+            <input type="hidden" name="nudgify_manual_sync_nonce" value="<?php echo wp_create_nonce('nudgify_manual_sync_nonce') ?>" />
             <table class="form-table">
                 <tr>
                     <th></th>
@@ -149,8 +150,8 @@ defined('ABSPATH') or die("Restricted access!");
         var button = form.find('input[type=submit]');
         var buttonText = button.val();
         var feedback = form.find('.nudgify-feedback');
-
-        jQuery.ajax({
+        
+		jQuery.ajax({
             type: "POST",
             url: form.attr('action'),
             data: form.serialize(),
@@ -162,11 +163,7 @@ defined('ABSPATH') or die("Restricted access!");
             success: function(data) {
                 button.prop('disabled', false);
                 button.val(buttonText);
-                feedback.html(`
-                    <div class="notice is-dismissible inline notice-success" style="max-width:25em">
-                        <p><b>Orders synced successfully</b></p>
-                    </div>
-                `);
+                feedback.html(data);
             }
         });
     });

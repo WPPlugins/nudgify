@@ -34,7 +34,13 @@ if (!function_exists('nudgify_feedback_message')) {
 
         $group = empty($data['group']) ? null : $data['group'];
         $code = empty($data['code']) ? null : $data['code'];
+		return nudgify_build_feedback_message($group, $code);
+    }
+}
 
+if (!function_exists('nudgify_build_feedback_message')) {
+    function nudgify_build_feedback_message($group, $code)
+    {
         $messages = [
             'connect' => [
                 '200' => [
@@ -51,9 +57,9 @@ if (!function_exists('nudgify_feedback_message')) {
                 ],
             ],
             'manualsync' => [
-                '200' => [
-                    'message' => 'Orders synced successfully',
-                    'type' => 'success',
+                '419' => [
+                    'message' => 'Security verification failed',
+                    'type' => 'error',
                 ],
                 '422' => [
                     'message' => 'Enabled Nudgify needs to sync orders',
@@ -67,6 +73,10 @@ if (!function_exists('nudgify_feedback_message')) {
                     'message' => 'Error connecting woocommerce',
                     'type' => 'error',
                 ],
+                '200' => [
+                    'message' => 'Orders synced successfully',
+                    'type' => 'success',
+                ]
             ],
         ];
 
