@@ -3,7 +3,7 @@
 Plugin Name: Nudgify
 Description: Install Nudgify on your WordPress website in less then 10 seconds. Integrate unique tracking code of Nudgify into every page of your website in one click.
 Author: Nudgify
-Version: 1.3.4
+Version: 1.3.5
 Author URI: https://nudgify.com
 License: GPLv2
 Plugin URI: https://nudgify.com/
@@ -11,7 +11,7 @@ Plugin URI: https://nudgify.com/
 
 defined('ABSPATH') or die('Restricted access!');
 
-define('NUDGIFY_PLUGIN_VERSION', '1.3.4');
+define('NUDGIFY_PLUGIN_VERSION', '1.3.5');
 define('NUDGIFY_PLUGIN_SLUG', 'nudgify');
 define('NUDGIFY_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('NUDGIFY_PLUGIN_DIR', str_replace('\\', '/', dirname(__FILE__)));
@@ -361,7 +361,13 @@ if (!class_exists('Nudgify')) {
         }
 
         public function sync_orders_manually()
-        {				
+        {
+            if(!current_user_can('manage_options')) {
+                echo nudgify_build_feedback_message('manualsync', '419');
+                
+                exit();
+            }
+
             $nonce = $_REQUEST['nudgify_manual_sync_nonce'] ?? '';
 			
             if ( ! wp_verify_nonce( $nonce, 'nudgify_manual_sync_nonce' ) ) {
