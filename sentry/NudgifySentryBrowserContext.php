@@ -30,7 +30,7 @@ class NudgifySentryBrowserContext implements NudgifySentryContext
         return "browser";
     }
 
-    public function jsonSerialize()
+    public function jsonSerialize(): mixed
     {
         return array_filter(get_object_vars($this));
     }

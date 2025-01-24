@@ -4,7 +4,7 @@ Tags: fomo, Notifications, recent sales, social proof, Sales pop
 Plugin URI: https://www.nudgify.com/
 Requires at least: 4.6
 Tested up to: 6.4.3
-Stable tag: 1.3.6
+Stable tag: 1.3.7
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 

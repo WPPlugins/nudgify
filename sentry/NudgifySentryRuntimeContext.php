@@ -29,7 +29,7 @@ class NudgifySentryRuntimeContext implements NudgifySentryContext
         return "runtime";
     }
 
-    public function jsonSerialize()
+    public function jsonSerialize(): mixed
     {
         return get_object_vars($this);
     }
