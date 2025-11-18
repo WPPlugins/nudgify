@@ -16,10 +16,10 @@ class NudgifySentryBrowserContext implements NudgifySentryContext
     public $version;
 
     /**
-     * @param null|string $name
-     * @param null|string $version
+     * @param  null|string  $name
+     * @param  null|string  $version
      */
-    public function __construct($name,  $version)
+    public function __construct($name, $version)
     {
         $this->name = $name;
         $this->version = $version;
@@ -27,7 +27,7 @@ class NudgifySentryBrowserContext implements NudgifySentryContext
 
     public function getType()
     {
-        return "browser";
+        return 'browser';
     }
 
     public function jsonSerialize(): mixed

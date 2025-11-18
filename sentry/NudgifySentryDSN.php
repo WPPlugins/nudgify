@@ -10,7 +10,7 @@ class NudgifySentryDSN
      *
      * @see getAuthHeader()
      */
-    const AUTH_HEADER_NAME = "X-Sentry-Auth";
+    const AUTH_HEADER_NAME = 'X-Sentry-Auth';
 
     /**
      * @var string Sentry API endpoint
@@ -28,14 +28,14 @@ class NudgifySentryDSN
     private $dsn;
 
     /**
-     * @param string $dsn Sentry DSN string
+     * @param  string  $dsn  Sentry DSN string
      */
     public function __construct($dsn)
     {
         $this->dsn = $dsn;
 
         $url = parse_url($dsn);
-        
+
         if (empty($url['user'])) {
             $url['user'] = null;
         }
@@ -50,12 +50,12 @@ class NudgifySentryDSN
         }
 
         $auth_header = implode(
-            ", ",
+            ', ',
             [
-                "Sentry sentry_version=7",
-                "sentry_timestamp=%s",
+                'Sentry sentry_version=7',
+                'sentry_timestamp=%s',
                 "sentry_key={$url['user']}",
-                "sentry_client=nudgify-wordpress",
+                'sentry_client=nudgify-wordpress',
             ]
         );
 

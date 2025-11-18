@@ -11,12 +11,12 @@ class NudgifySentryStackTrace implements JsonSerializable
     public $frames = [];
 
     /**
-     * @var array|null tuple like [int $start_frame, int $end_frame]
+     * @var array|null tuple like [int, int]
      */
     public $frames_omitted;
 
     /**
-     * @param NudgifySentryStackFrame[] $frames
+     * @param  NudgifySentryStackFrame[]  $frames
      */
     public function __construct($frames)
     {

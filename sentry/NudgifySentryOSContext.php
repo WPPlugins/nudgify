@@ -26,7 +26,7 @@ class NudgifySentryOSContext implements NudgifySentryContext
 
     public function getType()
     {
-        return "os";
+        return 'os';
     }
 
     public function jsonSerialize(): array

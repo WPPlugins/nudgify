@@ -1,5 +1,6 @@
 <?php
-defined('ABSPATH') or die('Restricted access!');
+
+defined('ABSPATH') or exit('Restricted access!');
 
 define('NUDGIFY_INTEGRATION_NAME', 'wordpress');
 define('NUDGIFY_SENTRY_DSN', 'https://d87c9d7e46444153bc336c9ef445cd11@o369167.ingest.sentry.io/5398229');

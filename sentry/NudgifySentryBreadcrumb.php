@@ -27,7 +27,7 @@ class NudgifySentryBreadcrumb implements JsonSerializable
      */
     private $data;
 
-    public function __construct($timestamp,  $level,  $message,  $data)
+    public function __construct($timestamp, $level, $message, $data)
     {
         $this->timestamp = $timestamp;
         $this->level = $level;

@@ -8,7 +8,7 @@ interface NudgifySentryEventCapture
     /**
      * Capture a given {@see NudgifySentryEvent} to Sentry.
      *
-     * @param NudgifySentryEvent $event
+     * @param  NudgifySentryEvent  $event
      */
     public function captureEvent($event);
 }

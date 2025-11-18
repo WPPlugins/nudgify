@@ -17,10 +17,10 @@ class NudgifySentryDirectEventCapture implements NudgifySentryEventCapture
     private $dsn;
 
     /**
-     * @param NudgifySentryDSN         $dsn
-     * @param string|null $proxy optional proxy server for outgoing HTTP requests (e.g. "tcp://proxy.example.com:5100")
+     * @param  NudgifySentryDSN  $dsn
+     * @param  string|null  $proxy  optional proxy server for outgoing HTTP requests (e.g. "tcp://proxy.example.com:5100")
      */
-    public function __construct($dsn,  $proxy = null)
+    public function __construct($dsn, $proxy = null)
     {
         $this->dsn = $dsn;
         $this->proxy = $proxy;
@@ -31,13 +31,13 @@ class NudgifySentryDirectEventCapture implements NudgifySentryEventCapture
         $body = json_encode($event, \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES);
 
         $headers = [
-            "Accept: application/json",
-            "Content-Type: application/json",
-            NudgifySentryDSN::AUTH_HEADER_NAME . ": " . $this->dsn->getAuthHeader(),
+            'Accept: application/json',
+            'Content-Type: application/json',
+            NudgifySentryDSN::AUTH_HEADER_NAME.': '.$this->dsn->getAuthHeader(),
         ];
 
         try {
-            $response = $this->fetch("POST", $this->dsn->getURL(), $body, $headers);
+            $response = $this->fetch('POST', $this->dsn->getURL(), $body, $headers);
         } catch (RuntimeException $error) {
             error_log("SentryClient: unable to access Sentry service [{$error->getMessage()}]");
 
@@ -46,7 +46,7 @@ class NudgifySentryDirectEventCapture implements NudgifySentryEventCapture
 
         $data = json_decode($response, true);
 
-        $event->event_id = $data["id"];
+        $event->event_id = $data['id'];
     }
 
     /**
@@ -54,11 +54,10 @@ class NudgifySentryDirectEventCapture implements NudgifySentryEventCapture
      *
      * The request must return a 200 status-code.
      *
-     * @param string $method HTTP method ("GET", "POST", etc.)
-     * @param string $url
-     * @param string $body
-     * @param array  $headers
-     *
+     * @param  string  $method  HTTP method ("GET", "POST", etc.)
+     * @param  string  $url
+     * @param  string  $body
+     * @param  array  $headers
      * @return string response body
      *
      * @throws RuntimeException if unable to open the resource
@@ -67,17 +66,17 @@ class NudgifySentryDirectEventCapture implements NudgifySentryEventCapture
     protected function fetch($method, $url, $body, $headers = [])
     {
         $context = stream_context_create([
-            "http" => [
+            'http' => [
                 // http://docs.php.net/manual/en/context.http.php
-                "method"        => $method,
-                "header"        => implode("\r\n", $headers),
-                "content"       => $body,
-                "ignore_errors" => true,
-                "proxy"         => $this->proxy,
+                'method' => $method,
+                'header' => implode("\r\n", $headers),
+                'content' => $body,
+                'ignore_errors' => true,
+                'proxy' => $this->proxy,
             ],
         ]);
 
-        $stream = @fopen($url, "r", false, $context);
+        $stream = @fopen($url, 'r', false, $context);
 
         if ($stream === false) {
             throw new RuntimeException("unable to open resource: {$method} {$url}");
@@ -95,7 +94,7 @@ class NudgifySentryDirectEventCapture implements NudgifySentryEventCapture
 
         $status = $match[1];
 
-        if ($status !== "200") {
+        if ($status !== '200') {
             throw new RuntimeException("unexpected response status: {$status_line} ({$method} {$url})");
         }
 

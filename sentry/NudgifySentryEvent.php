@@ -46,7 +46,7 @@ class NudgifySentryEvent implements JsonSerializable
     /**
      * @var string platform name
      */
-    public $platform = "php";
+    public $platform = 'php';
 
     /**
      * @var string[] map where tag name => value
@@ -104,10 +104,10 @@ class NudgifySentryEvent implements JsonSerializable
     protected $contexts = [];
 
     /**
-     * @param string       $event_id
-     * @param int          $timestamp
-     * @param string       $message
-     * @param NudgifySentryUserInfo     $user
+     * @param  string  $event_id
+     * @param  int  $timestamp
+     * @param  string  $message
+     * @param  NudgifySentryUserInfo  $user
      */
     public function __construct($event_id, $timestamp, $message, $user)
     {
@@ -120,7 +120,7 @@ class NudgifySentryEvent implements JsonSerializable
     /**
      * Add/replace a given {@see Context} instance.
      *
-     * @param NudgifySentryContext $context
+     * @param  NudgifySentryContext  $context
      */
     public function addContext($context)
     {
@@ -130,8 +130,8 @@ class NudgifySentryEvent implements JsonSerializable
     /**
      * Add/replace a given "tag" name/value pair
      *
-     * @param string $name
-     * @param string $value
+     * @param  string  $name
+     * @param  string  $value
      */
     public function addTag($name, $value)
     {
@@ -145,10 +145,10 @@ class NudgifySentryEvent implements JsonSerializable
     {
         $data = array_filter(get_object_vars($this));
 
-        $data["timestamp"] = gmdate(self::DATE_FORMAT, $this->timestamp);
+        $data['timestamp'] = gmdate(self::DATE_FORMAT, $this->timestamp);
 
-        if (isset($data["breadcrumbs"])) {
-            $data["breadcrumbs"] = ["values" => $data["breadcrumbs"]];
+        if (isset($data['breadcrumbs'])) {
+            $data['breadcrumbs'] = ['values' => $data['breadcrumbs']];
         }
 
         return $data;

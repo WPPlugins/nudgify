@@ -7,12 +7,12 @@ class NudgifySentryRequestReporter implements NudgifySentryClientExtension
 {
     public function apply($event, $exception, $request)
     {
-        $event->addTag("site", empty($_SERVER['HTTP_HOST']) ? '' : $_SERVER['HTTP_HOST']);
+        $event->addTag('site', empty($_SERVER['HTTP_HOST']) ? '' : $_SERVER['HTTP_HOST']);
 
         $url = implode('', [
             empty($_SERVER['REQUEST_SCHEME']) ? 'http://' : "{$_SERVER['REQUEST_SCHEME']}://",
             empty($_SERVER['HTTP_HOST']) ? '' : $_SERVER['HTTP_HOST'],
-            empty($_SERVER['REQUEST_URI']) ? '/' : $_SERVER['REQUEST_URI']
+            empty($_SERVER['REQUEST_URI']) ? '/' : $_SERVER['REQUEST_URI'],
         ]);
 
         $event->request = new NudgifySentryRequest($url, $_SERVER['REQUEST_METHOD']);

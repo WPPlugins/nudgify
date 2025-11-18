@@ -15,14 +15,14 @@ class NudgifySentryClientIPDetector implements NudgifySentryClientExtension
     public $user_ip_headers;
 
     /**
-     * @param array|null $user_ip_headers optional map where header-name => regular expression pattern
+     * @param  array|null  $user_ip_headers  optional map where header-name => regular expression pattern
      */
     public function __construct($user_ip_headers = null)
     {
         $this->user_ip_headers = $user_ip_headers
             ? $user_ip_headers : [
-                "X-Forwarded-For" => '/^([^,\s$]+)/i',  // https://en.wikipedia.org/wiki/X-Forwarded-For
-                "Forwarded"       => '/for=([^;,]+)/i', // https://tools.ietf.org/html/rfc7239
+                'X-Forwarded-For' => '/^([^,\s$]+)/i',  // https://en.wikipedia.org/wiki/X-Forwarded-For
+                'Forwarded' => '/for=([^;,]+)/i', // https://tools.ietf.org/html/rfc7239
             ];
     }
 
@@ -44,14 +44,14 @@ class NudgifySentryClientIPDetector implements NudgifySentryClientExtension
     {
         $server = $_SERVER;
 
-        if (isset($server["REMOTE_ADDR"])) {
-            if ($this->isValidIP($server["REMOTE_ADDR"])) {
-                return $server["REMOTE_ADDR"]; // prioritize an IP provided by the CGI back-end
+        if (isset($server['REMOTE_ADDR'])) {
+            if ($this->isValidIP($server['REMOTE_ADDR'])) {
+                return $server['REMOTE_ADDR']; // prioritize an IP provided by the CGI back-end
             }
         }
 
         foreach ($this->user_ip_headers as $name => $pattern) {
-            if (!empty($_SERVER[$name])) {
+            if (! empty($_SERVER[$name])) {
                 $value = $_SERVER($name);
 
                 if (preg_match_all($pattern, $value, $matches) !== false) {
@@ -66,14 +66,13 @@ class NudgifySentryClientIPDetector implements NudgifySentryClientExtension
             }
         }
 
-        return "unknown";
+        return 'unknown';
     }
 
     /**
      * Validates a detected client IP address.
      *
-     * @param string $ip
-     *
+     * @param  string  $ip
      * @return bool
      */
     protected function isValidIP($ip)

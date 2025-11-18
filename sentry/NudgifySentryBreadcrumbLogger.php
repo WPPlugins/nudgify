@@ -22,17 +22,18 @@ class NudgifySentryBreadcrumbLogger implements NudgifySentryClientExtension
     private $breadcrumbs = [];
 
     /**
-     * @param string[] $log_levels map where PSR-3 LogLevel => Sentry Level (optional)
+     * @param  string[]  $log_levels  map where PSR-3 LogLevel => Sentry Level (optional)
      *
      * @see LogLevel
      * @see Level
      */
-    public function __construct() {
+    public function __construct()
+    {
         $this->log_levels = [];
     }
 
     /**
-     * @inheritdoc
+     * {@inheritdoc}
      */
     public function log($level, $message, $context = [])
     {

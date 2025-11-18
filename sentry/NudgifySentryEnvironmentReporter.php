@@ -26,9 +26,9 @@ class NudgifySentryEnvironmentReporter implements NudgifySentryClientExtension
      * Applies transformations to the `$event`, and/or extracts additional information
      * from the `$exception` and `$request` instances and applies them to the `$event`.
      *
-     * @param NudgifySentryEvent                       $event
-     * @param Throwable                   $exception
-     * @param ServerRequestInterface|null $request
+     * @param  NudgifySentryEvent  $event
+     * @param  Throwable  $exception
+     * @param  ServerRequestInterface|null  $request
      */
     public function apply($event, $exception, $request)
     {
@@ -36,7 +36,7 @@ class NudgifySentryEnvironmentReporter implements NudgifySentryClientExtension
 
         $event->addContext($this->runtime);
 
-        $event->addTag("server_name", php_uname('n'));
+        $event->addTag('server_name', php_uname('n'));
     }
 
     /**
@@ -46,7 +46,7 @@ class NudgifySentryEnvironmentReporter implements NudgifySentryClientExtension
      */
     protected function createRuntimeContext()
     {
-        $name = "php";
+        $name = 'php';
 
         $raw_description = PHP_VERSION;
 
@@ -62,9 +62,9 @@ class NudgifySentryEnvironmentReporter implements NudgifySentryClientExtension
      */
     protected function createOSContext()
     {
-        $name = php_uname("s");
-        $version = php_uname("v");
-        $build = php_uname("r");
+        $name = php_uname('s');
+        $version = php_uname('v');
+        $build = php_uname('r');
 
         return new NudgifySentryOSContext($name, $version, $build);
     }

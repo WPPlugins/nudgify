@@ -41,8 +41,8 @@ class NudgifySentryRequest implements JsonSerializable
     public $env = [];
 
     /**
-     * @param string $url
-     * @param string $method
+     * @param  string  $url
+     * @param  string  $method
      */
     public function __construct($url, $method)
     {

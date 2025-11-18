@@ -11,7 +11,7 @@ class NudgifySentryExceptionList
     public $values = [];
 
     /**
-     * @param NudgifySentryExceptionInfo[] $values
+     * @param  NudgifySentryExceptionInfo[]  $values
      */
     public function __construct($values)
     {

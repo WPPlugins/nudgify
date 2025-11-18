@@ -26,7 +26,7 @@ class NudgifySentryRuntimeContext implements NudgifySentryContext
 
     public function getType()
     {
-        return "runtime";
+        return 'runtime';
     }
 
     public function jsonSerialize(): mixed

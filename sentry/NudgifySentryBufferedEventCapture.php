@@ -22,7 +22,7 @@ class NudgifySentryBufferedEventCapture implements NudgifySentryEventCapture
     private $destination;
 
     /**
-     * @param NudgifySentryEventCapture $destination the destination `EventCapture` implementation to `flush()` to
+     * @param  NudgifySentryEventCapture  $destination  the destination `EventCapture` implementation to `flush()` to
      */
     public function __construct($destination)
     {

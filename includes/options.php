@@ -1,5 +1,5 @@
 <?php
-defined('ABSPATH') or die("Restricted access!");
+defined('ABSPATH') or exit('Restricted access!');
 ?>
 <div class="wrap">
     <h1>Connect Nudgify to your website</h1>
@@ -16,11 +16,11 @@ defined('ABSPATH') or die("Restricted access!");
         <?php do_settings_sections(NudgifyOptions::OPTIONS_GROUP); ?>
         <input type="hidden" name="<?= NudgifyOptions::SAVED ?>" id="<?= NudgifyOptions::SAVED ?>" data-initial="<?= get_option(NudgifyOptions::SAVED, time()) ?>" value="<?= get_option(NudgifyOptions::SAVED, time()) ?>" />
 
-        <?php if (get_option(NudgifyOptions::CONNECTED)) : ?>
+        <?php if (get_option(NudgifyOptions::CONNECTED)) { ?>
             <div class="notice notice-success">
                 <p><strong>Your site is connected to Nudgify.</strong></p>
             </div>
-        <?php endif; ?>
+        <?php } ?>
 
 
         <table class="form-table">
@@ -87,7 +87,7 @@ defined('ABSPATH') or die("Restricted access!");
         </table>
     </form>
 
-    <?php if (nudgify_woocommerce_enabled()) : ?>
+    <?php if (nudgify_woocommerce_enabled()) { ?>
         <div class="depends-on-enabled <?= get_option(NudgifyOptions::ENABLED) ? '' : 'hidden' ?>">
         <hr>
         <h2>Sync orders</h2>
@@ -112,7 +112,7 @@ defined('ABSPATH') or die("Restricted access!");
             </table>
         </form>
         </div>
-    <?php endif; ?>
+    <?php } ?>
     <div class="nudgify-rating-wrapper" style="background: #fff; border: 1px solid #c3c4c7; border-left-width: 4px; box-shadow: 0 1px 1px rgb(0 0 0 / 4%); padding: 1px 12px; border-left-color: #f4c056;">
         <div class="nudgify-rating-inner-container" style="display: flex;">
             <div class="nudgify-rating-icon" style="padding: 20px;">

@@ -13,9 +13,9 @@ interface NudgifySentryClientExtension
      * Applies transformations to the `$event`, and/or extracts additional information
      * from the `$exception` and `$request` instances and applies them to the `$event`.
      *
-     * @param NudgifySentryEvent                       $event
-     * @param Throwable                   $exception
-     * @param ServerRequestInterface|null $request
+     * @param  NudgifySentryEvent  $event
+     * @param  Throwable  $exception
+     * @param  ServerRequestInterface|null  $request
      */
     public function apply($event, $exception, $request);
 }
