@@ -7,24 +7,29 @@ class NudgifySentryRequestReporter implements NudgifySentryClientExtension
 {
     public function apply($event, $exception, $request)
     {
-        $event->addTag('site', empty($_SERVER['HTTP_HOST']) ? '' : $_SERVER['HTTP_HOST']);
+        $httpHost = isset($_SERVER['HTTP_HOST']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_HOST'])) : '';
+        $event->addTag('site', $httpHost);
+
+        $requestScheme = isset($_SERVER['REQUEST_SCHEME']) ? sanitize_text_field(wp_unslash($_SERVER['REQUEST_SCHEME'])) : 'http';
+        $requestUri = isset($_SERVER['REQUEST_URI']) ? sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'])) : '/';
 
         $url = implode('', [
-            empty($_SERVER['REQUEST_SCHEME']) ? 'http://' : "{$_SERVER['REQUEST_SCHEME']}://",
-            empty($_SERVER['HTTP_HOST']) ? '' : $_SERVER['HTTP_HOST'],
-            empty($_SERVER['REQUEST_URI']) ? '/' : $_SERVER['REQUEST_URI'],
+            "{$requestScheme}://",
+            $httpHost,
+            $requestUri,
         ]);
 
-        $event->request = new NudgifySentryRequest($url, $_SERVER['REQUEST_METHOD']);
+        $requestMethod = isset($_SERVER['REQUEST_METHOD']) ? sanitize_text_field(wp_unslash($_SERVER['REQUEST_METHOD'])) : 'GET';
+        $event->request = new NudgifySentryRequest($url, $requestMethod);
 
-        $event->request->query_string = $_SERVER['QUERY_STRING'];
+        $event->request->query_string = isset($_SERVER['QUERY_STRING']) ? sanitize_text_field(wp_unslash($_SERVER['QUERY_STRING'])) : '';
 
         $event->request->cookies = $_COOKIE;
 
         $headers = [];
 
         foreach ($_SERVER as $name => $value) {
-            $headers[$name] = $value;
+            $headers[sanitize_text_field($name)] = sanitize_text_field($value);
         }
 
         $event->request->headers = $headers;

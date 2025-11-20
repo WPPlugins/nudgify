@@ -34,7 +34,7 @@ class NudgifySentryDSN
     {
         $this->dsn = $dsn;
 
-        $url = parse_url($dsn);
+        $url = wp_parse_url($dsn);
 
         if (empty($url['user'])) {
             $url['user'] = null;

@@ -10,11 +10,11 @@ defined('ABSPATH') or exit('Restricted access!');
 
     <form id="nudgify-form-options" name="dofollow" action="options.php" method="post">
         <?php settings_errors(); ?>
-        <?php echo nudgify_feedback_message('connect'); ?>
+        <?php echo wp_kses_post(nudgify_feedback_message('connect')); ?>
 
         <?php settings_fields(NudgifyOptions::OPTIONS_GROUP); ?>
         <?php do_settings_sections(NudgifyOptions::OPTIONS_GROUP); ?>
-        <input type="hidden" name="<?= NudgifyOptions::SAVED ?>" id="<?= NudgifyOptions::SAVED ?>" data-initial="<?= get_option(NudgifyOptions::SAVED, time()) ?>" value="<?= get_option(NudgifyOptions::SAVED, time()) ?>" />
+        <input type="hidden" name="<?php echo esc_attr(NudgifyOptions::SAVED); ?>" id="<?php echo esc_attr(NudgifyOptions::SAVED); ?>" data-initial="<?php echo esc_attr(get_option(NudgifyOptions::SAVED, time())); ?>" value="<?php echo esc_attr(get_option(NudgifyOptions::SAVED, time())); ?>" />
 
         <?php if (get_option(NudgifyOptions::CONNECTED)) { ?>
             <div class="notice notice-success">
@@ -26,47 +26,47 @@ defined('ABSPATH') or exit('Restricted access!');
         <table class="form-table">
             <tr>
                 <th>
-                    <label for="<?= NudgifyOptions::ENABLED ?>">Enable Nudgify</label>
+                    <label for="<?php echo esc_attr(NudgifyOptions::ENABLED); ?>">Enable Nudgify</label>
                 </th>
                 <td>
-                    <select id="<?= NudgifyOptions::ENABLED ?>" name="<?= NudgifyOptions::ENABLED ?>" data-initial="<?= get_option(NudgifyOptions::ENABLED) ?>" style="width: 10em;">
-                        <option value="1" <?= get_option(NudgifyOptions::ENABLED) == 1 ? 'selected' : '' ?>>Yes</option>
-                        <option value="0" <?= get_option(NudgifyOptions::ENABLED) == 0 ? 'selected' : '' ?>>No</option>
+                    <select id="<?php echo esc_attr(NudgifyOptions::ENABLED); ?>" name="<?php echo esc_attr(NudgifyOptions::ENABLED); ?>" data-initial="<?php echo esc_attr(get_option(NudgifyOptions::ENABLED)); ?>" style="width: 10em;">
+                        <option value="1" <?php echo (get_option(NudgifyOptions::ENABLED) == 1) ? 'selected' : ''; ?>>Yes</option>
+                        <option value="0" <?php echo (get_option(NudgifyOptions::ENABLED) == 0) ? 'selected' : ''; ?>>No</option>
                     </select>
                 </td>
             </tr>
-            <tr class="depends-on-enabled <?= get_option(NudgifyOptions::ENABLED) ? '' : 'hidden' ?>">
+            <tr class="depends-on-enabled <?php echo get_option(NudgifyOptions::ENABLED) ? '' : 'hidden'; ?>">
                 <th>
-                    <label for="<?= NudgifyOptions::SITE_KEY ?>">Site Key</label>
+                    <label for="<?php echo esc_attr(NudgifyOptions::SITE_KEY); ?>">Site Key</label>
                 </th>
                 <td>
-                    <input id="<?= NudgifyOptions::SITE_KEY ?>" class="regular-text code" name="<?= NudgifyOptions::SITE_KEY ?>" type="text" value="<?= esc_html(get_option(NudgifyOptions::SITE_KEY)); ?>" />
+                    <input id="<?php echo esc_attr(NudgifyOptions::SITE_KEY); ?>" class="regular-text code" name="<?php echo esc_attr(NudgifyOptions::SITE_KEY); ?>" type="text" value="<?php echo esc_attr(get_option(NudgifyOptions::SITE_KEY)); ?>" />
 
                     <p class="description">
                         Go to your the <a href="https://app.nudgify.com/integrations/wordpress" target="_blank" rel="noopener">Wordpress Integration page</a> for your current site to find your Site Key.
                     </p>
                 </td>
             </tr>
-            <tr class="depends-on-enabled <?= get_option(NudgifyOptions::ENABLED) ? '' : 'hidden' ?>">
+            <tr class="depends-on-enabled <?php echo get_option(NudgifyOptions::ENABLED) ? '' : 'hidden'; ?>">
                 <th>
-                    <label for="<?= NudgifyOptions::API_TOKEN ?>">API Key</label>
+                    <label for="<?php echo esc_attr(NudgifyOptions::API_TOKEN); ?>">API Key</label>
                 </th>
                 <td>
-                    <input id="<?= NudgifyOptions::API_TOKEN ?>" class="regular-text code" name="<?= NudgifyOptions::API_TOKEN ?>" type="text" value="<?= esc_html(get_option(NudgifyOptions::API_TOKEN)); ?>" />
+                    <input id="<?php echo esc_attr(NudgifyOptions::API_TOKEN); ?>" class="regular-text code" name="<?php echo esc_attr(NudgifyOptions::API_TOKEN); ?>" type="text" value="<?php echo esc_attr(get_option(NudgifyOptions::API_TOKEN)); ?>" />
 
                     <p class="description">
                         Go to your <a href="https://app.nudgify.com/settings" target="_blank" rel="noopener">Profile Details</a> to find your API Key.
                     </p>
                 </td>
             </tr>
-            <tr class="depends-on-enabled <?= get_option(NudgifyOptions::ENABLED) ? '' : 'hidden' ?>">
+            <tr class="depends-on-enabled <?php echo get_option(NudgifyOptions::ENABLED) ? '' : 'hidden'; ?>">
                 <th>
-                    <label for="<?= NudgifyOptions::AUTOSYNC ?>">Sync new orders to Nudgify</label>
+                    <label for="<?php echo esc_attr(NudgifyOptions::AUTOSYNC); ?>">Sync new orders to Nudgify</label>
                 </th>
                 <td>
-                    <select id="<?= NudgifyOptions::AUTOSYNC ?>" name="<?= NudgifyOptions::AUTOSYNC ?>" style="width: 10em;">
-                        <option value="1" <?= get_option(NudgifyOptions::AUTOSYNC) == 1 ? 'selected' : '' ?>>Yes</option>
-                        <option value="0" <?= get_option(NudgifyOptions::AUTOSYNC) == 0 ? 'selected' : '' ?>>No</option>
+                    <select id="<?php echo esc_attr(NudgifyOptions::AUTOSYNC); ?>" name="<?php echo esc_attr(NudgifyOptions::AUTOSYNC); ?>" style="width: 10em;">
+                        <option value="1" <?php echo (get_option(NudgifyOptions::AUTOSYNC) == 1) ? 'selected' : ''; ?>>Yes</option>
+                        <option value="0" <?php echo (get_option(NudgifyOptions::AUTOSYNC) == 0) ? 'selected' : ''; ?>>No</option>
                     </select>
                     <p class="description">
                         Enable this option to automatically sync new WooCommerce orders with Nudgify
@@ -76,10 +76,10 @@ defined('ABSPATH') or exit('Restricted access!');
             <tr>
                 <th></th>
                 <td>
-                    <p class="depends-on-enabled submit <?= get_option(NudgifyOptions::ENABLED) ? '' : 'hidden' ?>">
+                    <p class="depends-on-enabled submit <?php echo get_option(NudgifyOptions::ENABLED) ? '' : 'hidden'; ?>">
                         <input type="submit" name="submit" id="nudgify-setup" class="button button-primary" value="Set up connection">
                     </p>
-                    <p class="depends-on-enabled submit <?= get_option(NudgifyOptions::ENABLED) ? 'hidden' : '' ?>">
+                    <p class="depends-on-enabled submit <?php echo get_option(NudgifyOptions::ENABLED) ? 'hidden' : ''; ?>">
                         <input type="submit" name="submit" id="nudgify-submit" class="button button-primary" value="Save settings">
                     </p>
                 </td>
@@ -88,13 +88,13 @@ defined('ABSPATH') or exit('Restricted access!');
     </form>
 
     <?php if (nudgify_woocommerce_enabled()) { ?>
-        <div class="depends-on-enabled <?= get_option(NudgifyOptions::ENABLED) ? '' : 'hidden' ?>">
+        <div class="depends-on-enabled <?php echo get_option(NudgifyOptions::ENABLED) ? '' : 'hidden'; ?>">
         <hr>
         <h2>Sync orders</h2>
-        <?php echo nudgify_feedback_message('manualsync'); ?>
-        <form action="<?php echo admin_url('admin.php'); ?>" method="post" id="nudgify-form-manualsync">
-            <input type="hidden" name="action" value="<?php echo NudgifyOptions::DO_MANUAL_SYNC; ?>" />
-            <input type="hidden" name="nudgify_manual_sync_nonce" value="<?php echo wp_create_nonce('nudgify_manual_sync_nonce') ?>" />
+        <?php echo wp_kses_post(nudgify_feedback_message('manualsync')); ?>
+        <form action="<?php echo esc_url(admin_url('admin.php')); ?>" method="post" id="nudgify-form-manualsync">
+            <input type="hidden" name="action" value="<?php echo esc_attr(NudgifyOptions::DO_MANUAL_SYNC); ?>" />
+            <input type="hidden" name="nudgify_manual_sync_nonce" value="<?php echo esc_attr(wp_create_nonce('nudgify_manual_sync_nonce')); ?>" />
             <table class="form-table">
                 <tr>
                     <th></th>
@@ -174,13 +174,13 @@ defined('ABSPATH') or exit('Restricted access!');
         button.val('Connecting ...');
     });
 
-    jQuery('#<?= NudgifyOptions::SITE_KEY ?>,#<?= NudgifyOptions::API_TOKEN ?>').on('change', function(event) {
-        jQuery('#<?= NudgifyOptions::SAVED ?>').val(Date.now());
+    jQuery('#<?php echo esc_js(NudgifyOptions::SITE_KEY); ?>,#<?php echo esc_js(NudgifyOptions::API_TOKEN); ?>').on('change', function(event) {
+        jQuery('#<?php echo esc_js(NudgifyOptions::SAVED); ?>').val(Date.now());
     });
 
-    jQuery('#<?= NudgifyOptions::ENABLED ?>').on('change', function(event) {
+    jQuery('#<?php echo esc_js(NudgifyOptions::ENABLED); ?>').on('change', function(event) {
         if (event.target.value) {
-            jQuery('#<?= NudgifyOptions::SAVED ?>').val(Date.now());
+            jQuery('#<?php echo esc_js(NudgifyOptions::SAVED); ?>').val(Date.now());
         }
         jQuery('.depends-on-enabled').toggleClass('hidden');
     });

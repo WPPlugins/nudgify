@@ -74,7 +74,7 @@ class NudgifySentryClientSniffer implements NudgifySentryClientExtension
             return;
         }
 
-        $user_agent = $_SERVER['HTTP_USER_AGENT'];
+        $user_agent = sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT']));
 
         $browser_name = 'unknown';
 

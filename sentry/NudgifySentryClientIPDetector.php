@@ -42,17 +42,15 @@ class NudgifySentryClientIPDetector implements NudgifySentryClientExtension
      */
     protected function detectUserIP()
     {
-        $server = $_SERVER;
+        $remoteAddr = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : '';
 
-        if (isset($server['REMOTE_ADDR'])) {
-            if ($this->isValidIP($server['REMOTE_ADDR'])) {
-                return $server['REMOTE_ADDR']; // prioritize an IP provided by the CGI back-end
-            }
+        if ($remoteAddr && $this->isValidIP($remoteAddr)) {
+            return $remoteAddr; // prioritize an IP provided by the CGI back-end
         }
 
         foreach ($this->user_ip_headers as $name => $pattern) {
             if (! empty($_SERVER[$name])) {
-                $value = $_SERVER($name);
+                $value = sanitize_text_field(wp_unslash($_SERVER[$name]));
 
                 if (preg_match_all($pattern, $value, $matches) !== false) {
                     foreach ($matches[1] as $match) {

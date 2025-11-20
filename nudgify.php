@@ -1,10 +1,10 @@
 <?php
 
 /*
-Plugin Name: Nudgify
+Plugin Name: Nudgify Social Proof
 Description: Install Nudgify on your WordPress website in less then 10 seconds. Integrate unique tracking code of Nudgify into every page of your website in one click.
 Author: Nudgify
-Version: 1.3.10
+Version: 1.3.11
 Author URI: https://nudgify.com
 License: GPLv2
 Plugin URI: https://nudgify.com/
@@ -12,7 +12,7 @@ Plugin URI: https://nudgify.com/
 
 defined('ABSPATH') or exit('Restricted access!');
 
-define('NUDGIFY_PLUGIN_VERSION', '1.3.10');
+define('NUDGIFY_PLUGIN_VERSION', '1.3.11');
 define('NUDGIFY_PLUGIN_SLUG', 'nudgify');
 define('NUDGIFY_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('NUDGIFY_PLUGIN_DIR', str_replace('\\', '/', dirname(__FILE__)));
@@ -377,15 +377,15 @@ if (! class_exists('Nudgify')) {
         public function sync_orders_manually()
         {
             if (! current_user_can('manage_options')) {
-                echo nudgify_build_feedback_message('manualsync', '419');
+                echo wp_kses_post(nudgify_build_feedback_message('manualsync', '419'));
 
                 exit();
             }
 
-            $nonce = $_REQUEST['nudgify_manual_sync_nonce'] ?? '';
+            $nonce = isset($_REQUEST['nudgify_manual_sync_nonce']) ? sanitize_text_field(wp_unslash($_REQUEST['nudgify_manual_sync_nonce'])) : '';
 
             if (! wp_verify_nonce($nonce, 'nudgify_manual_sync_nonce')) {
-                echo nudgify_build_feedback_message('manualsync', '419');
+                echo wp_kses_post(nudgify_build_feedback_message('manualsync', '419'));
 
                 exit();
             }
@@ -395,13 +395,13 @@ if (! class_exists('Nudgify')) {
             $apiToken = get_option(NudgifyOptions::API_TOKEN);
 
             if (! (nudgify_woocommerce_enabled() && $enabled)) {
-                echo nudgify_build_feedback_message('manualsync', '423');
+                echo wp_kses_post(nudgify_build_feedback_message('manualsync', '423'));
 
                 exit();
             }
 
             if (! ($siteKey && $apiToken)) {
-                echo nudgify_build_feedback_message('manualsync', '424');
+                echo wp_kses_post(nudgify_build_feedback_message('manualsync', '424'));
 
                 exit();
             }
@@ -439,20 +439,20 @@ if (! class_exists('Nudgify')) {
             if ($response['successful']) {
                 update_option(NudgifyOptions::CONNECTED, 1);
             }
-            echo nudgify_build_feedback_message('manualsync', '200');
+            echo wp_kses_post(nudgify_build_feedback_message('manualsync', '200'));
 
             exit();
         }
 
         public function apply_discount()
         {
-            $discountCode = $_POST['code'] ?? null;
+            $discountCode = isset($_POST['code']) ? sanitize_text_field(wp_unslash($_POST['code'])) : null;
 
-            if (! WC()->cart->has_discount($discountCode)) {
+            if ($discountCode && ! WC()->cart->has_discount($discountCode)) {
                 WC()->cart->apply_coupon($discountCode);
-                echo json_encode(['status' => true]);
+                echo wp_json_encode(['status' => true]);
             } else {
-                echo json_encode(['status' => false]);
+                echo wp_json_encode(['status' => false]);
             }
 
             wp_die();
@@ -460,22 +460,22 @@ if (! class_exists('Nudgify')) {
 
         public function check_discount_applied()
         {
-            $discountCode = $_POST['code'] ?? null;
+            $discountCode = isset($_POST['code']) ? sanitize_text_field(wp_unslash($_POST['code'])) : null;
 
-            $response = ['status' => true];
+            $response = ['status' => false, 'valid' => false];
 
-            if (! WC()->cart->has_discount($discountCode)) {
-                $response = ['status' => false];
+            if ($discountCode) {
+                if (WC()->cart->has_discount($discountCode)) {
+                    $response['status'] = true;
+                }
+
+                // check for valid discount code
+                if (wc_get_coupon_id_by_code($discountCode)) {
+                    $response['valid'] = true;
+                }
             }
 
-            // check for valid discount code
-            if (wc_get_coupon_id_by_code($discountCode)) {
-                $response['valid'] = true;
-            } else {
-                $response['valid'] = false;
-            }
-
-            echo json_encode($response);
+            echo wp_json_encode($response);
             wp_die();
         }
 
@@ -589,7 +589,7 @@ if (! class_exists('Nudgify')) {
             }
 
             $pixelDataString = 'window.nudgify = window.nudgify || {};';
-            $pixelDataString .= 'window.nudgify = Object.assign(window.nudgify, '.json_encode($data).');';
+            $pixelDataString .= 'window.nudgify = Object.assign(window.nudgify, '.wp_json_encode($data).');';
 
             if (version_compare(phpversion(), '7.1', '>=')) {
                 ini_set('precision', $ini_precision);

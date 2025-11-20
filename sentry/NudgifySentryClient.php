@@ -43,7 +43,7 @@ class NudgifySentryClient
      */
     public function captureException($exception, $request = null, $extra = [])
     {
-        if (mt_rand(0, 99) < $this->sample_rate) {
+        if (wp_rand(0, 99) < $this->sample_rate) {
             $event = $this->createEvent($exception, $request);
 
             $event->extra = $extra;
