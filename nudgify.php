@@ -4,7 +4,7 @@
 Plugin Name: Nudgify
 Description: Install Nudgify on your WordPress website in less then 10 seconds. Integrate unique tracking code of Nudgify into every page of your website in one click.
 Author: Nudgify
-Version: 1.3.9
+Version: 1.3.10
 Author URI: https://nudgify.com
 License: GPLv2
 Plugin URI: https://nudgify.com/
@@ -12,7 +12,7 @@ Plugin URI: https://nudgify.com/
 
 defined('ABSPATH') or exit('Restricted access!');
 
-define('NUDGIFY_PLUGIN_VERSION', '1.3.9');
+define('NUDGIFY_PLUGIN_VERSION', '1.3.10');
 define('NUDGIFY_PLUGIN_SLUG', 'nudgify');
 define('NUDGIFY_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('NUDGIFY_PLUGIN_DIR', str_replace('\\', '/', dirname(__FILE__)));
