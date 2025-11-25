@@ -39,7 +39,9 @@ class NudgifySentryDirectEventCapture implements NudgifySentryEventCapture
         try {
             $response = $this->fetch('POST', $this->dsn->getURL(), $body, $headers);
         } catch (RuntimeException $error) {
-            error_log("SentryClient: unable to access Sentry service [{$error->getMessage()}]");
+            if (defined('WP_DEBUG') && WP_DEBUG) {
+                error_log("SentryClient: unable to access Sentry service [{$error->getMessage()}]");
+            }
 
             return; // NOTE: fail silently
         }
@@ -65,39 +67,49 @@ class NudgifySentryDirectEventCapture implements NudgifySentryEventCapture
      */
     protected function fetch($method, $url, $body, $headers = [])
     {
-        $context = stream_context_create([
-            'http' => [
-                // http://docs.php.net/manual/en/context.http.php
-                'method' => $method,
-                'header' => implode("\r\n", $headers),
-                'content' => $body,
-                'ignore_errors' => true,
-                'proxy' => $this->proxy,
-            ],
-        ]);
+        // Use WordPress HTTP API instead of fopen/fclose
+        $args = [
+            'method' => $method,
+            'body' => $body,
+            'headers' => [],
+            'timeout' => 30,
+        ];
 
-        $stream = @fopen($url, 'r', false, $context);
-
-        if ($stream === false) {
-            throw new RuntimeException("unable to open resource: {$method} {$url}");
+        // Convert headers array to associative array
+        foreach ($headers as $header) {
+            if (strpos($header, ':') !== false) {
+                list($key, $value) = explode(':', $header, 2);
+                $args['headers'][trim($key)] = trim($value);
+            }
         }
 
-        $response = stream_get_contents($stream);
+        $response = wp_remote_request($url, $args);
 
-        $headers = stream_get_meta_data($stream)['wrapper_data'];
-
-        $status_line = $headers[0];
-
-        fclose($stream);
-
-        preg_match('{HTTP\/\S*\s(\d{3})}', $status_line, $match);
-
-        $status = $match[1];
-
-        if ($status !== '200') {
-            throw new RuntimeException("unexpected response status: {$status_line} ({$method} {$url})");
+        if (is_wp_error($response)) {
+            throw new RuntimeException(
+                sprintf(
+                    'unable to open resource: %1$s %2$s',
+                    esc_html($method),
+                    esc_html($url)
+                )
+            );
         }
 
-        return $response;
+        $status = wp_remote_retrieve_response_code($response);
+
+        if ($status !== 200) {
+            $status_message = wp_remote_retrieve_response_message($response);
+            throw new RuntimeException(
+                sprintf(
+                    'unexpected response status: %1$s %2$s (%3$s %4$s)',
+                    esc_html($status),
+                    esc_html($status_message),
+                    esc_html($method),
+                    esc_html($url)
+                )
+            );
+        }
+
+        return wp_remote_retrieve_body($response);
     }
 }

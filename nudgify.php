@@ -4,7 +4,7 @@
 Plugin Name: Nudgify Social Proof
 Description: Install Nudgify on your WordPress website in less then 10 seconds. Integrate unique tracking code of Nudgify into every page of your website in one click.
 Author: Nudgify
-Version: 1.3.11
+Version: 1.3.12
 Author URI: https://nudgify.com
 License: GPLv2
 Plugin URI: https://nudgify.com/
@@ -12,7 +12,7 @@ Plugin URI: https://nudgify.com/
 
 defined('ABSPATH') or exit('Restricted access!');
 
-define('NUDGIFY_PLUGIN_VERSION', '1.3.11');
+define('NUDGIFY_PLUGIN_VERSION', '1.3.12');
 define('NUDGIFY_PLUGIN_SLUG', 'nudgify');
 define('NUDGIFY_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('NUDGIFY_PLUGIN_DIR', str_replace('\\', '/', dirname(__FILE__)));
@@ -52,6 +52,10 @@ if (! class_exists('Nudgify')) {
 
     class Nudgify
     {
+        const DISCOUNT_NONCE_ACTION = 'nudgify_discount_nonce';
+
+        const DISCOUNT_NONCE_FIELD = 'nonce';
+
         private $product;
 
         private $sentry;
@@ -135,7 +139,10 @@ if (! class_exists('Nudgify')) {
 
         public function configuration_notice()
         {
-            if (get_option(NudgifyOptions::CONNECTED) && $_GET['page'] !== 'nudgify') {
+            $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+            $is_nudgify_screen = $screen && isset($screen->id) && ('toplevel_page_'.NUDGIFY_PLUGIN_SLUG === $screen->id);
+
+            if (get_option(NudgifyOptions::CONNECTED) && ! $is_nudgify_screen) {
                 return;
             }
 
@@ -155,8 +162,8 @@ if (! class_exists('Nudgify')) {
                 return;
             }
 
-            $uuid = json_encode($uuid);
-            $url = json_encode(NUDGIFY_PIXEL_BASE.'/pixel.js');
+            // These will be properly escaped with esc_js() when output
+            $url = NUDGIFY_PIXEL_BASE.'/pixel.js';
 
             $pixelData = [];
 
@@ -188,6 +195,12 @@ if (! class_exists('Nudgify')) {
                         'image' => $this->get_product_image($this->product),
                     ];
                 }
+
+                $pixelData['ajax'] = [
+                    'url' => admin_url('admin-ajax.php'),
+                    'nonce' => wp_create_nonce(self::DISCOUNT_NONCE_ACTION),
+                    'nonce_field' => self::DISCOUNT_NONCE_FIELD,
+                ];
             }
             $pixelDataString = $this->pixel_data_string($pixelData);
 
@@ -210,21 +223,20 @@ if (! class_exists('Nudgify')) {
                 ]);
             }
 
-            echo implode("\n", [
-                '<script>',
-                "    {$pixelDataString} ",
-                "    {$variantWatcher} ",
-                '    (function(w){',
-                '        var k="nudgify",n=w[k]||(w[k]={});',
-                "        n.uuid={$uuid};",
-                '        var d=document,s=d.createElement("script");',
-                "        s.src={$url};",
-                '        s.async=1;',
-                '        s.charset="utf-8";',
-                '        d.getElementsByTagName("head")[0].appendChild(s)',
-                '    })(window)',
-                '</script>',
-            ]);
+            // Output tracking pixel script with proper JavaScript escaping
+            echo '<script>';
+            echo wp_kses($pixelDataString, []) . "\n";
+            echo wp_kses($variantWatcher, []) . "\n";
+            echo '(function(w){' . "\n";
+            echo '    var k="nudgify",n=w[k]||(w[k]={});' . "\n";
+            echo '    n.uuid=' . wp_json_encode($uuid) . ';' . "\n";
+            echo '    var d=document,s=d.createElement("script");' . "\n";
+            echo '    s.src=' . wp_json_encode($url) . ';' . "\n";
+            echo '    s.async=1;' . "\n";
+            echo '    s.charset="utf-8";' . "\n";
+            echo '    d.getElementsByTagName("head")[0].appendChild(s)' . "\n";
+            echo '})(window)' . "\n";
+            echo '</script>';
         }
 
         public function post_woocommerce_order($orderId, $orderDetails = [])
@@ -446,6 +458,10 @@ if (! class_exists('Nudgify')) {
 
         public function apply_discount()
         {
+            if (! $this->verify_discount_nonce()) {
+                wp_send_json(['status' => false], 403);
+            }
+
             $discountCode = isset($_POST['code']) ? sanitize_text_field(wp_unslash($_POST['code'])) : null;
 
             if ($discountCode && ! WC()->cart->has_discount($discountCode)) {
@@ -460,6 +476,10 @@ if (! class_exists('Nudgify')) {
 
         public function check_discount_applied()
         {
+            if (! $this->verify_discount_nonce()) {
+                wp_send_json(['status' => false], 403);
+            }
+
             $discountCode = isset($_POST['code']) ? sanitize_text_field(wp_unslash($_POST['code'])) : null;
 
             $response = ['status' => false, 'valid' => false];
@@ -583,7 +603,7 @@ if (! class_exists('Nudgify')) {
             $ini_precision = ini_get('precision');
             $ini_serialize_precision = ini_get('serialize_precision');
 
-            if (version_compare(phpversion(), '7.1', '>=')) {
+            if (function_exists('ini_set') && version_compare(phpversion(), '7.1', '>=')) {
                 ini_set('precision', 17);
                 ini_set('serialize_precision', -1);
             }
@@ -591,12 +611,17 @@ if (! class_exists('Nudgify')) {
             $pixelDataString = 'window.nudgify = window.nudgify || {};';
             $pixelDataString .= 'window.nudgify = Object.assign(window.nudgify, '.wp_json_encode($data).');';
 
-            if (version_compare(phpversion(), '7.1', '>=')) {
+            if (function_exists('ini_set') && version_compare(phpversion(), '7.1', '>=')) {
                 ini_set('precision', $ini_precision);
                 ini_set('serialize_precision', $ini_serialize_precision);
             }
 
             return $pixelDataString;
+        }
+
+        private function verify_discount_nonce()
+        {
+            return (bool) check_ajax_referer(self::DISCOUNT_NONCE_ACTION, self::DISCOUNT_NONCE_FIELD, false);
         }
 
         private function prepare_order_data($order, $siteKey)
@@ -687,8 +712,8 @@ if (! class_exists('Nudgify')) {
             ];
 
             foreach ($ipKeys as $key) {
-                if (isset($_SERVER[$key])) {
-                    $ips[] = $_SERVER[$key];
+                if (! empty($_SERVER[$key])) {
+                    $ips[] = sanitize_text_field(wp_unslash($_SERVER[$key]));
                 }
             }
 

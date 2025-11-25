@@ -5,7 +5,8 @@ defined('ABSPATH') or exit('Restricted access!');
 if (! function_exists('nudgify_woocommerce_enabled')) {
     function nudgify_woocommerce_enabled()
     {
-        return in_array('woocommerce/woocommerce.php', apply_filters('active_plugins', get_option('active_plugins')));
+        // Check if WooCommerce is active using WordPress recommended method
+        return class_exists('WooCommerce') || function_exists('WC');
     }
 }
 
@@ -26,7 +27,16 @@ if (! function_exists('nudgify_feedback_message')) {
     function nudgify_feedback_message($section)
     {
         $feedbackAvailable = get_transient("nudgify_feedback_message_{$section}");
-        if (empty($_GET['page']) || $_GET['page'] !== 'nudgify' || empty($feedbackAvailable)) {
+        $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+        $currentPage = '';
+
+        if ($screen && isset($screen->id) && ('toplevel_page_'.NUDGIFY_PLUGIN_SLUG === $screen->id)) {
+            $currentPage = 'nudgify';
+        } elseif (isset($_GET['page'])) {
+            $currentPage = sanitize_key(wp_unslash($_GET['page']));
+        }
+
+        if ('nudgify' !== $currentPage || empty($feedbackAvailable)) {
             return '';
         }
 
@@ -98,12 +108,14 @@ if (! function_exists('nudgify_build_feedback_message')) {
 if (! function_exists('nudgify_write_log')) {
     function nudgify_write_log($log)
     {
-        if (true === WP_DEBUG) {
-            if (is_array($log) || is_object($log)) {
-                error_log(print_r($log, true));
-            } else {
-                error_log($log);
-            }
+        if (! (defined('WP_DEBUG') && WP_DEBUG)) {
+            return;
         }
+
+        if (is_array($log) || is_object($log)) {
+            $log = wp_json_encode($log);
+        }
+
+        error_log($log);
     }
 }
