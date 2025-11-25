@@ -92,7 +92,7 @@ defined('ABSPATH') or exit('Restricted access!');
         <hr>
         <h2>Sync orders</h2>
         <?php echo wp_kses_post(nudgify_feedback_message('manualsync')); ?>
-        <form action="<?php echo esc_url(admin_url('admin.php')); ?>" method="post" id="nudgify-form-manualsync">
+        <form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" id="nudgify-form-manualsync">
             <input type="hidden" name="action" value="<?php echo esc_attr(NudgifyOptions::DO_MANUAL_SYNC); ?>" />
             <input type="hidden" name="nudgify_manual_sync_nonce" value="<?php echo esc_attr(wp_create_nonce('nudgify_manual_sync_nonce')); ?>" />
             <table class="form-table">
@@ -102,6 +102,16 @@ defined('ABSPATH') or exit('Restricted access!');
                         <?php submit_button('Manually sync orders'); ?>
                         <p class="description">
                             This will send the last 30 orders to Nudgify
+                        </p>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="2">
+                        <p style="background: #f0f0f1; padding: 10px; border-left: 4px solid #2271b1;">
+                            <strong>Debug Info:</strong><br>
+                            Action: <code><?php echo esc_html(NudgifyOptions::DO_MANUAL_SYNC); ?></code><br>
+                            Form submits to: <code><?php echo esc_html(admin_url('admin-post.php')); ?></code><br>
+                            Expected URL: <code><?php echo esc_html(admin_url('admin-post.php?action=' . NudgifyOptions::DO_MANUAL_SYNC)); ?></code>
                         </p>
                     </td>
                 </tr>
@@ -150,10 +160,18 @@ defined('ABSPATH') or exit('Restricted access!');
         var button = form.find('input[type=submit]');
         var buttonText = button.val();
         var feedback = form.find('.nudgify-feedback');
-        
+
+        // Get the action value from hidden input
+        var actionValue = form.find('input[name="action"]').val();
+        var ajaxEndpoint = window.ajaxurl || '<?php echo esc_js(admin_url('admin-ajax.php')); ?>';
+        var ajaxUrl = ajaxEndpoint + '?action=' + actionValue;
+
+        console.log('[Nudgify AJAX] Submitting to:', ajaxUrl);
+        console.log('[Nudgify AJAX] Form data:', form.serialize());
+
 		jQuery.ajax({
             type: "POST",
-            url: form.attr('action'),
+            url: ajaxUrl,
             data: form.serialize(),
             beforeSend: function() {
                 button.prop('disabled', true);
@@ -161,9 +179,17 @@ defined('ABSPATH') or exit('Restricted access!');
                 feedback.html('');
             },
             success: function(data) {
+                console.log('[Nudgify AJAX] Success response:', data);
                 button.prop('disabled', false);
                 button.val(buttonText);
                 feedback.html(data);
+            },
+            error: function(xhr, status, error) {
+                console.error('[Nudgify AJAX] Error:', status, error);
+                console.error('[Nudgify AJAX] Response:', xhr.responseText);
+                button.prop('disabled', false);
+                button.val(buttonText);
+                feedback.html('<div class="notice notice-error"><p>Error: ' + error + '</p></div>');
             }
         });
     });

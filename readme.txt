@@ -4,7 +4,7 @@ Tags: fomo, Notifications, recent sales, social proof, Sales pop
 Plugin URI: https://www.nudgify.com/
 Requires at least: 4.6
 Tested up to: 6.8
-Stable tag: 1.3.12
+Stable tag: 1.3.14
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -121,4 +121,3 @@ The combination of unique features, user-friendliness and persuasive marketing c
 = How many websites can I use Nudgify on? =
 
 Our pricing is per website. That means that you can add as many websites to your Nudgify account as you like, and multiply your plan price by the number of websites you have, e.g. if you use our Lite plan on 2 websites, it will cost 2x $0.99  = $1.98/month.
-
