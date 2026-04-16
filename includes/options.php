@@ -111,7 +111,7 @@ defined('ABSPATH') or exit('Restricted access!');
                             <strong>Debug Info:</strong><br>
                             Action: <code><?php echo esc_html(NudgifyOptions::DO_MANUAL_SYNC); ?></code><br>
                             Form submits to: <code><?php echo esc_html(admin_url('admin-post.php')); ?></code><br>
-                            Expected URL: <code><?php echo esc_html(admin_url('admin-post.php?action=' . NudgifyOptions::DO_MANUAL_SYNC)); ?></code>
+                            Expected URL: <code><?php echo esc_html(admin_url('admin-post.php?action='.NudgifyOptions::DO_MANUAL_SYNC)); ?></code>
                         </p>
                     </td>
                 </tr>

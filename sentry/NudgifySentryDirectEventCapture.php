@@ -78,7 +78,7 @@ class NudgifySentryDirectEventCapture implements NudgifySentryEventCapture
         // Convert headers array to associative array
         foreach ($headers as $header) {
             if (strpos($header, ':') !== false) {
-                list($key, $value) = explode(':', $header, 2);
+                [$key, $value] = explode(':', $header, 2);
                 $args['headers'][trim($key)] = trim($value);
             }
         }

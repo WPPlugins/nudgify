@@ -36,7 +36,7 @@ if (! function_exists('nudgify_feedback_message')) {
             $currentPage = sanitize_key(wp_unslash($_GET['page']));
         }
 
-        if ('nudgify' !== $currentPage || empty($feedbackAvailable)) {
+        if ($currentPage !== 'nudgify' || empty($feedbackAvailable)) {
             return '';
         }
 

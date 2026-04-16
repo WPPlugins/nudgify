@@ -4,7 +4,7 @@
 Plugin Name: Nudgify Social Proof
 Description: Install Nudgify on your WordPress website in less then 10 seconds. Integrate unique tracking code of Nudgify into every page of your website in one click.
 Author: Nudgify
-Version: 1.3.14
+Version: 1.3.15
 Author URI: https://nudgify.com
 License: GPLv2
 Plugin URI: https://nudgify.com/
@@ -12,7 +12,7 @@ Plugin URI: https://nudgify.com/
 
 defined('ABSPATH') or exit('Restricted access!');
 
-define('NUDGIFY_PLUGIN_VERSION', '1.3.14');
+define('NUDGIFY_PLUGIN_VERSION', '1.3.15');
 define('NUDGIFY_PLUGIN_SLUG', 'nudgify');
 define('NUDGIFY_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('NUDGIFY_PLUGIN_DIR', str_replace('\\', '/', dirname(__FILE__)));
@@ -20,6 +20,35 @@ define('NUDGIFY_PLUGIN_DIR', str_replace('\\', '/', dirname(__FILE__)));
 require_once NUDGIFY_PLUGIN_DIR.'/includes/settings.php';
 require_once NUDGIFY_PLUGIN_DIR.'/includes/functions.php';
 require_once NUDGIFY_PLUGIN_DIR.'/sentry/autoload.php';
+
+/**
+ * Serve a virtual firebase-messaging-sw.js without rewrite rules.
+ */
+add_action('plugins_loaded', function () {
+    if (! isset($_SERVER['REQUEST_URI'])) {
+        return;
+    }
+
+    $requestUri = sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI']));
+    if (strpos($requestUri, 'firebase-messaging-sw.js') === false) {
+        return;
+    }
+
+    if (ob_get_length()) {
+        ob_clean();
+    }
+
+    header('Content-Type: application/javascript; charset=utf-8');
+    header('Cache-Control: no-cache, no-store, must-revalidate');
+    header('Service-Worker-Allowed: /');
+
+    $sw_content = "// Nudgify Push Notification Service Worker (Wordpress)\n";
+    $sw_content .= "// Imports the actual service worker logic from CDN\n\n";
+    $sw_content .= 'importScripts("https://nudgify.ams3.cdn.digitaloceanspaces.com/nudgify-sw.js");';
+
+    echo $sw_content;
+    exit;
+}, 1);
 
 if (! class_exists('Nudgify')) {
     class NudgifyOptions
@@ -74,7 +103,22 @@ if (! class_exists('Nudgify')) {
             );
 
             $this->init_base();
-            $this->init_woocommerce_orders();
+            // DELAY WooCommerce hook registration
+            add_action('plugins_loaded', [$this, 'init_woocommerce_orders'], 1);
+            // if (function_exists('wc_get_logger')) {
+            //     $logger = wc_get_logger();
+            //     $logger->info('init_woocommerce_orders called', ['source' => 'nudgify-init']);
+            // }
+            // try {
+            //     $this->init_woocommerce_orders();
+            // } catch (\Throwable $th) {
+            //     if (function_exists('wc_get_logger')) {
+            //         $logger = wc_get_logger();
+            //         $logger->info('init_woocommerce_orders called after delay', ['source' => 'nudgify-init']);
+            //         $logger->info('Error: '.$th->getMessage(), ['source' => 'nudgify-init']);
+            //     }
+            // }
+
         }
 
         public function init_base()
@@ -102,9 +146,10 @@ if (! class_exists('Nudgify')) {
             if (function_exists('wc_get_logger')) {
                 $logger = wc_get_logger();
                 $logger->info('init_woocommerce_orders called', ['source' => 'nudgify-init']);
-                $logger->info('WooCommerce enabled: ' . (nudgify_woocommerce_enabled() ? 'YES' : 'NO'), ['source' => 'nudgify-init']);
-                $logger->info('class_exists(WooCommerce): ' . (class_exists('WooCommerce') ? 'YES' : 'NO'), ['source' => 'nudgify-init']);
-                $logger->info('function_exists(WC): ' . (function_exists('WC') ? 'YES' : 'NO'), ['source' => 'nudgify-init']);
+                $logger->info('WooCommerce enabled: '.(nudgify_woocommerce_enabled() ? 'YES' : 'NO'), ['source' => 'nudgify-init']);
+                $logger->info('class_exists(WooCommerce): '.(class_exists('WooCommerce') ? 'YES' : 'NO'), ['source' => 'nudgify-init']);
+                $logger->info('function_exists(WC): '.(function_exists('WC') ? 'YES' : 'NO'), ['source' => 'nudgify-init']);
+                $logger->info('nudgify_woocommerce_enabled yes or not'.nudgify_woocommerce_enabled());
             }
 
             if (! nudgify_woocommerce_enabled()) {
@@ -112,6 +157,7 @@ if (! class_exists('Nudgify')) {
                     $logger = wc_get_logger();
                     $logger->error('Exiting init_woocommerce_orders - WooCommerce not enabled', ['source' => 'nudgify-init']);
                 }
+
                 return;
             }
 
@@ -119,8 +165,8 @@ if (! class_exists('Nudgify')) {
                 $logger = wc_get_logger();
                 $logger->info('Registering WooCommerce hooks...', ['source' => 'nudgify-init']);
                 $logger->info('Registering Nudgify WooCommerce hooks', ['source' => 'nudgify-init']);
-                $logger->info('Manual sync action: admin_post_' . NudgifyOptions::DO_MANUAL_SYNC, ['source' => 'nudgify-init']);
-                $logger->info('About to register action: admin_post_' . NudgifyOptions::DO_MANUAL_SYNC, ['source' => 'nudgify-init']);
+                $logger->info('Manual sync action: admin_post_'.NudgifyOptions::DO_MANUAL_SYNC, ['source' => 'nudgify-init']);
+                $logger->info('About to register action: admin_post_'.NudgifyOptions::DO_MANUAL_SYNC, ['source' => 'nudgify-init']);
             }
 
             add_action('woocommerce_new_order', [$this, 'post_woocommerce_order']);
@@ -136,6 +182,11 @@ if (! class_exists('Nudgify')) {
             add_action('wp_ajax_nudgify_check_discount', [$this, 'check_discount_applied']);
             add_action('wp_ajax_nopriv_nudgify_apply_discount', [$this, 'apply_discount']);
             add_action('wp_ajax_nopriv_nudgify_check_discount', [$this, 'check_discount_applied']);
+
+            if (function_exists('wc_get_logger')) {
+                $logger = wc_get_logger();
+                $logger->info('WooCommerce hooks registered successfully', ['source' => 'nudgify-init']);
+            }
 
         }
 
@@ -159,6 +210,20 @@ if (! class_exists('Nudgify')) {
                 [$this, 'options_form'],
                 NUDGIFY_PLUGIN_URL.'icon.png'
             );
+
+            add_submenu_page(
+                NUDGIFY_PLUGIN_SLUG,
+                'Push Notifications',
+                'Push Notifications',
+                'manage_options',
+                'nudgify-push-notifications',
+                [$this, 'render_push_notifications_page']
+            );
+        }
+
+        public function render_push_notifications_page()
+        {
+            $this->options_form();
         }
 
         public function configuration_notice()
@@ -249,17 +314,17 @@ if (! class_exists('Nudgify')) {
 
             // Output tracking pixel script with proper JavaScript escaping
             echo '<script>';
-            echo wp_kses($pixelDataString, []) . "\n";
-            echo wp_kses($variantWatcher, []) . "\n";
-            echo '(function(w){' . "\n";
-            echo '    var k="nudgify",n=w[k]||(w[k]={});' . "\n";
-            echo '    n.uuid=' . wp_json_encode($uuid) . ';' . "\n";
-            echo '    var d=document,s=d.createElement("script");' . "\n";
-            echo '    s.src=' . wp_json_encode($url) . ';' . "\n";
-            echo '    s.async=1;' . "\n";
-            echo '    s.charset="utf-8";' . "\n";
-            echo '    d.getElementsByTagName("head")[0].appendChild(s)' . "\n";
-            echo '})(window)' . "\n";
+            echo wp_kses($pixelDataString, [])."\n";
+            echo wp_kses($variantWatcher, [])."\n";
+            echo '(function(w){'."\n";
+            echo '    var k="nudgify",n=w[k]||(w[k]={});'."\n";
+            echo '    n.uuid='.wp_json_encode($uuid).';'."\n";
+            echo '    var d=document,s=d.createElement("script");'."\n";
+            echo '    s.src='.wp_json_encode($url).';'."\n";
+            echo '    s.async=1;'."\n";
+            echo '    s.charset="utf-8";'."\n";
+            echo '    d.getElementsByTagName("head")[0].appendChild(s)'."\n";
+            echo '})(window)'."\n";
             echo '</script>';
         }
 
@@ -448,7 +513,7 @@ if (! class_exists('Nudgify')) {
             $this->log_sync('info', 'Settings check', [
                 'enabled' => $enabled ? 'Yes' : 'No',
                 'site_key' => $siteKey ? 'Present' : 'Missing',
-                'api_token' => $apiToken ? 'Present' : 'Missing'
+                'api_token' => $apiToken ? 'Present' : 'Missing',
             ]);
 
             if (! (nudgify_woocommerce_enabled() && $enabled)) {
@@ -474,7 +539,7 @@ if (! class_exists('Nudgify')) {
                 return ! in_array($status, ['wc-refunded', 'wc-cancelled']);
             });
 
-            $this->log_sync('info', 'Accepted order statuses: ' . implode(', ', $acceptedStatuses));
+            $this->log_sync('info', 'Accepted order statuses: '.implode(', ', $acceptedStatuses));
 
             $orders = wc_get_orders([
                 'limit' => 30,
@@ -483,12 +548,13 @@ if (! class_exists('Nudgify')) {
                 'status' => $acceptedStatuses,
             ]);
 
-            $this->log_sync('info', 'Found ' . count($orders) . ' orders to sync');
+            $this->log_sync('info', 'Found '.count($orders).' orders to sync');
 
             foreach ($orders as $order) {
                 // guard agains OrderRefund or OrderCancelled
                 if (! method_exists($order, 'get_billing_last_name')) {
-                    $this->log_sync('warning', 'Skipping order ID ' . $order->get_id() . ' - missing get_billing_last_name method');
+                    $this->log_sync('warning', 'Skipping order ID '.$order->get_id().' - missing get_billing_last_name method');
+
                     continue;
                 }
 
@@ -496,23 +562,23 @@ if (! class_exists('Nudgify')) {
                 $orderData['ip'] = $order->get_customer_ip_address();
 
                 $data['orders'][] = $orderData;
-                $this->log_sync('debug', 'Prepared order ID: ' . $order->get_id());
+                $this->log_sync('debug', 'Prepared order ID: '.$order->get_id());
             }
 
-            $this->log_sync('info', 'Sending ' . count($data['orders']) . ' orders to Nudgify API', [
+            $this->log_sync('info', 'Sending '.count($data['orders']).' orders to Nudgify API', [
                 'endpoint' => NUDGIFY_ENDPOINT_SYNC,
-                'order_count' => count($data['orders'])
+                'order_count' => count($data['orders']),
             ]);
 
             $response = $this->post(NUDGIFY_ENDPOINT_SYNC, $data, $apiToken);
 
             $this->log_sync('info', 'API Response received', [
                 'code' => $response['code'],
-                'successful' => $response['successful'] ? 'Yes' : 'No'
+                'successful' => $response['successful'] ? 'Yes' : 'No',
             ]);
 
             if (isset($response['message'])) {
-                $this->log_sync('info', 'API Response Message: ' . $response['message']);
+                $this->log_sync('info', 'API Response Message: '.$response['message']);
             }
 
             if ($response['successful']) {
@@ -522,7 +588,7 @@ if (! class_exists('Nudgify')) {
             } else {
                 $this->log_sync('error', 'FAILED: Orders sync failed', [
                     'code' => $response['code'],
-                    'message' => isset($response['message']) ? $response['message'] : 'No message'
+                    'message' => isset($response['message']) ? $response['message'] : 'No message',
                 ]);
                 echo wp_kses_post(nudgify_build_feedback_message('manualsync', $response['code']));
             }
