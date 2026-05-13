@@ -4,7 +4,7 @@
 Plugin Name: Nudgify Social Proof
 Description: Install Nudgify on your WordPress website in less then 10 seconds. Integrate unique tracking code of Nudgify into every page of your website in one click.
 Author: Nudgify
-Version: 1.3.16
+Version: 1.3.17
 Author URI: https://nudgify.com
 License: GPLv2
 Plugin URI: https://nudgify.com/
