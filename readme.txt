@@ -3,8 +3,8 @@ Contributors: Convertize, olawolenudgify
 Tags: fomo, Notifications, recent sales, social proof, Sales pop
 Plugin URI: https://www.nudgify.com/
 Requires at least: 4.6
-Tested up to: 6.8
-Stable tag: 1.3.17
+Tested up to: 7.1
+Stable tag: 1.3.18
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,7 +22,7 @@ Choose from a library of website notifications ("Nudges") to build trust and cre
 
 Nudgify was built to make your website more engaging, so that you increase your conversions in a way that customers appreciate.
 
-With *over 10,000 downloads*, Nudgify has already helped thousands of businesses to make their websites more engaging.
+Nudgify is used by *3,000+ brands in 80+ countries* to make their websites more engaging.
 
 https://www.youtube.com/watch?v=mzBYjz0HD7Y
 
@@ -56,7 +56,7 @@ Nudgify goes beyond simple Social Proof (“[Sales Pop](https://www.nudgify.com/
 
 Not only does Nudgify offer a wide variety of Social Proof and FOMO notifications, it is also packed with unique features. These make Nudgify a user-friendly Social Proof app.
 
-- Website notifications (“Nudges”) work in [25+ languages](https://www.nudgify.com/social-proof-translations/?utm_source=wordpress&utm_medium=referral&utm_content=plugin-listing)
+- Website notifications (“Nudges”) work in [32 languages](https://www.nudgify.com/social-proof-translations/?utm_source=wordpress&utm_medium=referral&utm_content=plugin-listing)
 - Nudges look great on mobile and desktop
 - Keep track of your Nudges with the analytics dashboard
 - Form Autocapture collects data easily
@@ -120,4 +120,4 @@ The combination of unique features, user-friendliness and persuasive marketing c
 
 = How many websites can I use Nudgify on? =
 
-Our pricing is per website. That means that you can add as many websites to your Nudgify account as you like, and multiply your plan price by the number of websites you have, e.g. if you use our Lite plan on 2 websites, it will cost 2x $0.99  = $1.98/month.
+As many as you like. Every plan, including the free plan, covers unlimited websites. Paid plans start at $9 a month.
